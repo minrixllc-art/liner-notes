@@ -1237,7 +1237,7 @@ function setRibbon(t) {
 async function openNote(n) {
   if (cur && !cur.example && dirty) { clearTimeout(inkTimer); clearTimeout(noteTimer); await saveCurrent(true); }
   closeAudio(true);
-  cur = n; lastErr = null; strokes = []; photoImg = null; undoStack = []; redoStack = []; confirmReplace = false; editLayout = false; selection = null; $("#selbar").hidden = true;
+  cur = n; lastErr = null; lastErrMsg = ""; strokes = []; photoImg = null; undoStack = []; redoStack = []; confirmReplace = false; editLayout = false; selection = null; $("#selbar").hidden = true;
   $("#title").value = n.example ? noteTitle(n) : (n.title || "");
   $("#title").disabled = !!n.example;
   lsSet("ln.last", n.id);
@@ -1488,16 +1488,27 @@ async function convert({ scope = "page", list = null, quiet = false } = {}) {
     converting = null;
     if (e?.code === "not_granted") autoBlocked = true;
     const msg = { cancelled: "Conversion cancelled.", not_granted: "Claude access was not allowed for this page. Allow it from the page's Permissions menu, then tap Convert.", rate_limited: "Too many requests right now. Wait a minute and tap Convert again.", invalid_json: "Claude's answer could not be read. Tap Convert again.", images_unavailable: "This view cannot send images to Claude.", prompt_too_large: "The page is too large to send at once. Select part of it with the lasso and convert that." }[e?.code] || ("Conversion failed: " + (e?.message || "unknown error") + ". Tap Convert to try again.");
-    if (cur === n) { if (quiet) { status("Auto-convert paused: " + (e?.code || "error")); renderNotes(); } else renderNotes(msg); }
     if (e?.code === "rate_limited") autoBlocked = true;
     lastErr = e?.code === "cancelled" ? null : (e?.code || "error"); if (e?.code === "not_granted") needConsent = true;
+    lastErrMsg = explainErr(e, msg);
+    if (cur === n) { if (quiet) { status("Not read yet"); renderNotes(); } else renderNotes(); }
   }
   scheduleAuto(); updatePhase();
 }
 function showNotesOnPhone() { if (window.innerWidth < 900 && $("#main").dataset.view === "ink") setView("notes"); }
 
 /* background conversion: after a pause in writing */
-let autoT, autoPending = false, lastErr = null, needConsent = false;
+let autoT, autoPending = false, lastErr = null, needConsent = false, lastErrMsg = "";
+/* say plainly why reading failed and what to do */
+function explainErr(e, fallback) {
+  const m = String(e?.message || "");
+  if (/Add your Claude API key/i.test(m)) return "No Claude API key yet, so handwriting can't be read. Tap Enter key and paste your key from console.anthropic.com.";
+  if (/credit balance|billing|purchase credits/i.test(m)) return "Your Claude API account has no credit left, so handwriting can't be read. Add credit at console.anthropic.com, under Billing, then tap Try again.";
+  if (/api key|x-api-key|authentication|did not accept/i.test(m)) return "Claude did not accept the API key. Check the key (⋯ menu, Claude API key) and tap Try again.";
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return "Could not reach Claude. Check the internet connection, then tap Try again.";
+  if (/overloaded|529|rate|too many/i.test(m)) return "Claude is busy right now. Wait a minute, then tap Try again.";
+  return fallback;
+}
 function scheduleAuto() { clearTimeout(autoT); autoPending = false; if (settings.autoConvert && sample && !isOffline() && !autoBlocked && !lastErr && cur && !cur.example && (cur.inkRev || 0) !== (cur.convRev || 0) && (strokes.length || photoImg)) { autoPending = true; autoT = setTimeout(() => { autoPending = false; autoRun(); }, 3500); } updatePhase(); }
 async function autoRun() {
   const n = cur; if (!n || n.example || !settings.autoConvert) return;
@@ -1583,7 +1594,7 @@ function renderNotes(error) {
   }
   if (!n.example && !sample && (strokes.length || photoImg)) addBanner(root, "confirm", "Handwriting is read by Claude, which works when this app is opened in the Claude app or on claude.ai. Writing and saving work everywhere.");
   else if (!n.example && needConsent && !cv) { const b = addBanner(root, "confirm", "Let Claude read your handwriting. You only need to allow it once; after that your notes build themselves while you write."); b.append(btn("Allow and read now", "btn primary small", () => convert({ scope: n.structured && n.edited ? "new" : "page" }))); }
-  else if (!n.example && lastErr && !cv) { const b = addBanner(root, "confirm", lastErr === "rate_limited" ? "Claude is busy right now. Your writing is safe." : "The last reading did not work. Your writing is safe."); b.append(btn("Try again", "btn primary small", () => { lastErr = null; autoBlocked = false; convert({ scope: n.structured && n.edited ? "new" : "page" }); })); }
+  else if (!n.example && lastErr && !cv) { const b = addBanner(root, "confirm", (lastErrMsg || "The last reading did not work.") + " Your writing is safe."); if (window.lnKeyDialog && /key/i.test(lastErrMsg)) b.append(btn("Enter key", "btn small", async () => { await window.lnKeyDialog(); lastErr = null; lastErrMsg = ""; convert({ scope: n.structured && n.edited ? "new" : "page" }); })); b.append(btn("Try again", "btn primary small", () => { lastErr = null; autoBlocked = false; convert({ scope: n.structured && n.edited ? "new" : "page" }); })); }
   renderAgenda(root, n);
   if (cv && !st?.blocks.length) {
     const sk = document.createElement("div"); sk.className = "skel";
