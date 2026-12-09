@@ -145,6 +145,20 @@ label.rb{cursor:pointer}
 .pghead .title-in{font-size:26px;padding:4px 6px;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0}
 .pgdate{font-size:12px;color:var(--muted);padding:2px 8px}
 .pane-ink{border-top:3px solid var(--sec,transparent)}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;padding:2px 6px 0;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 6px 3px 10px;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border:0;min-height:28px}
+.tag .x{border:0;background:transparent;color:inherit;width:22px;height:22px;border-radius:50%;padding:0;font-size:14px;line-height:1}
+.tag.add{background:transparent;border:1px dashed var(--line);color:var(--muted);padding:3px 10px}
+.tagfilter{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 2px;scrollbar-width:none}
+.tagfilter button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:12.5px;min-height:30px}
+.tagfilter button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tplgrid,.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tplcard,.symcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;min-height:44px}
+.tplcard:hover,.symcard:hover{border-color:var(--accent)}
+.tplcard b{font-size:15px}.tplcard small{color:var(--muted);font-size:12px;line-height:1.35}
+.symcard{align-items:center}.symcard svg{width:96px;height:64px;color:var(--fg)}.symcard span{font-size:13px}
+.app.focus .rbody{display:none}
+.sendbox{display:flex;flex-direction:column;gap:12px}.sendbox .sum{white-space:pre-wrap;background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:14px;max-height:200px;overflow:auto}
 .colchips{display:flex;flex-wrap:wrap;gap:8px}
 .colchips button{width:38px;height:38px;border-radius:50%;border:2px solid transparent;padding:0}
 .colchips button[aria-pressed="true"]{border-color:var(--fg)}
@@ -355,6 +369,13 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 7h11l-3-3M4 7l0 12h16V9M14 14h-6m3-3l-3 3 3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-nav" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8 4v16M12 4v16" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2z M5 18a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tpl" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8 8h8M8 12h5M8 16h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-sym" viewBox="0 0 24 24"><circle cx="7" cy="8" r="4" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="7" cy="8" r="1.3" fill="currentColor"/><rect x="13" y="13" width="8" height="7" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M11 8h6l-2-2m2 2l-2 2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11l18-8-7 18-2-8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 00.5-8 6 6 0 00-11.4 1.5A3.3 3.3 0 007 18z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M12 15V10m0 0l-2 2m2-2l2 2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 3v18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></symbol>
   <symbol id="i-hl" viewBox="0 0 24 24"><path d="M9 14l-3 6h6l1-3M9 14l7-10 4 3-7 10H9z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></symbol>
@@ -402,7 +423,9 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
     <div class="rbody">
       <div class="rpanel" data-rp="home" hidden>
         <button class="rb" id="r-newpage"><svg class="icon"><use href="#i-plus"/></svg>New page</button>
+        <button class="rb" id="r-tpl"><svg class="icon"><use href="#i-tpl"/></svg>Templates</button>
         <button class="rb" id="r-move"><svg class="icon"><use href="#i-move"/></svg>Move page</button>
+        <button class="rb" id="r-tag"><svg class="icon"><use href="#i-tag"/></svg>Tag page</button>
         <span class="sep"></span>
         <button class="rb" id="r-read"><svg class="icon"><use href="#i-spark"/></svg>Read page again</button>
         <button class="rb" id="r-ask"><svg class="icon"><use href="#i-spark"/></svg>Ask Claude</button>
@@ -410,6 +433,7 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
         <button class="rb" id="r-todos"><svg class="icon"><use href="#i-check"/></svg>All to-dos</button>
         <button class="rb" id="r-search"><svg class="icon"><use href="#i-search"/></svg>Search</button>
         <span class="sep"></span>
+        <button class="rb" id="r-send"><svg class="icon"><use href="#i-send"/></svg>Send with summary</button>
         <button class="rb" id="r-share"><svg class="icon"><use href="#i-share"/></svg>Email / Word / PDF</button>
       </div>
       <div class="rpanel" data-rp="draw" id="dock" role="toolbar" aria-label="Pencil tools">
@@ -430,6 +454,7 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
         <button class="rb" id="r-text"><svg class="icon"><use href="#i-text"/></svg>Text</button>
         <button class="rb" id="r-stack"><svg class="icon"><use href="#i-stack"/></svg>Label stack</button>
         <button class="rb" id="r-flow"><svg class="icon"><use href="#i-flow"/></svg>Process flow</button>
+        <button class="rb" id="r-sym"><svg class="icon"><use href="#i-sym"/></svg>Symbols</button>
         <span class="sep"></span>
         <button class="rb" id="r-meet"><svg class="icon"><use href="#i-cal"/></svg>Meeting details</button>
         <button class="rb" id="b-newmeet"><svg class="icon"><use href="#i-cal"/></svg>Meeting page</button>
@@ -441,11 +466,19 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
       <div class="rpanel" data-rp="view" hidden>
         <button class="rb" id="r-nav"><svg class="icon"><use href="#i-nav"/></svg>Sections &amp; pages</button>
         <button class="rb" id="r-notes"><svg class="icon"><use href="#i-notes"/></svg>Notes panel</button>
+        <button class="rb" id="r-focus"><svg class="icon"><use href="#i-focus"/></svg>Focus</button>
         <span class="sep"></span>
         <button class="rb" data-paper="lined"><svg class="icon"><use href="#i-paper"/></svg>Lined</button>
         <button class="rb" data-paper="grid"><svg class="icon"><use href="#i-paper"/></svg>Grid</button>
         <button class="rb" data-paper="dots"><svg class="icon"><use href="#i-paper"/></svg>Dots</button>
         <button class="rb" data-paper="blank"><svg class="icon"><use href="#i-paper"/></svg>Blank</button>
+        <span class="sep"></span>
+        <button class="rb" data-theme-set="auto"><svg class="icon"><use href="#i-moon"/></svg>Auto</button>
+        <button class="rb" data-theme-set="light"><svg class="icon"><use href="#i-moon"/></svg>Light</button>
+        <button class="rb" data-theme-set="dark"><svg class="icon"><use href="#i-moon"/></svg>Dark</button>
+        <span class="sep"></span>
+        <button class="rb" id="r-backup"><svg class="icon"><use href="#i-cloud"/></svg>Back up</button>
+        <button class="rb" id="r-restore"><svg class="icon"><use href="#i-cloud"/></svg>Restore</button>
         <span class="sep"></span>
         <button class="rb" id="r-settings"><svg class="icon"><use href="#i-gear"/></svg>Settings</button>
         <button class="rb" id="r-keys"><svg class="icon"><use href="#i-key"/></svg>Shortcuts</button>
@@ -461,13 +494,14 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
     </div>
     <div class="pages">
       <div class="phead"><b id="sec-name"></b><button class="btn small" id="b-new"><svg class="icon"><use href="#i-plus"/></svg>Page</button></div>
+      <div class="tagfilter" id="tagfilter" hidden></div>
       <div id="nlist"></div>
     </div>
   </nav>
   <div class="main" id="main" data-view="split">
     <section class="pane-ink" id="pane-ink" aria-label="Handwriting">
       <div class="scroller" id="scroller">
-        <div class="pghead"><input class="title-in" id="title" type="text" placeholder="Page title" aria-label="Page title" dir="auto"><span class="pgdate" id="pgdate"></span></div>
+        <div class="pghead"><input class="title-in" id="title" type="text" placeholder="Page title" aria-label="Page title" dir="auto"><span class="pgdate" id="pgdate"></span><div class="tagrow" id="tagrow"></div></div>
         <div class="sheetwrap">
           <div class="meet" id="meet" hidden></div>
           <div class="sheet" id="sheet">
@@ -813,7 +847,7 @@ function segment(ctx, s, i) {
 function redraw() {
   if (!cur) return;
   bctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-  paper(bctx);
+  paper(bctx); drawTemplate(bctx);
   for (const s of strokes) drawStroke(bctx, s, playT != null && (s.ts || 0) > playT ? .18 : 1);
   drawLive();
 }
@@ -1040,17 +1074,24 @@ function showSelbar() {
   bar.append(
     btn(`Convert ${n} stroke${n > 1 ? "s" : ""}`, "btn small primary", () => { const list = selection.list; clearSelection(); convert({ scope: "selection", list }); }),
     btn("Colour", "btn small", () => { const from = selection.list.map(s => s.c); const nc = PEN_COLORS[(PEN_COLORS.indexOf(selection.list[0].c) + 1) % PEN_COLORS.length]; selection.list.forEach(s => { if (s.t === "p") s.c = nc; }); push({ color: { list: selection.list, from, to: nc } }); redraw(); inkChanged(); }),
+    btn("Bigger", "btn small", () => scaleSel(1.25)),
+    btn("Smaller", "btn small", () => scaleSel(.8)),
+    btn("Copy", "btn small", dupSel),
     btn("Delete", "btn small danger", () => { const hits = selection.list.map(s => [strokes.indexOf(s), s]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]); for (let i = hits.length - 1; i >= 0; i--) strokes.splice(hits[i][0], 1); push({ erase: hits }); clearSelection(); redraw(); inkChanged(); }),
     btn("Done", "btn small ghost", clearSelection));
   const b = selection.box;
-  bar.style.left = clamp(b.x0 * scale, 4, Math.max(4, sheet.clientWidth - 300)) + "px";
-  bar.style.top = Math.max(56, b.y0 * scale) + "px";
+  bar.style.left = clamp(b.x0 * scale, 4, Math.max(4, sheet.clientWidth - bar.offsetWidth - 4)) + "px";
   bar.hidden = false;
+  const above = b.y0 * scale - bar.offsetHeight - 8 >= 0;
+  bar.style.transform = above ? "" : "none";
+  bar.style.top = (above ? b.y0 * scale : b.y1 * scale + 8) + "px";
 }
 function push(op) { undoStack.push(op); redoStack = []; }
 function undo() {
   const op = undoStack.pop(); if (!op) return;
   if (op.add) strokes.splice(strokes.lastIndexOf(op.add), 1);
+  else if (op.addMany) { for (const s of op.addMany) { const k = strokes.lastIndexOf(s); if (k >= 0) strokes.splice(k, 1); } if (selection && selection.list === op.addMany) clearSelection(); }
+  else if (op.pts) op.pts.list.forEach((s, i) => s.p = op.pts.before[i].slice());
   else if (op.erase) for (const [k, s] of [...op.erase].sort((a, b) => a[0] - b[0])) strokes.splice(k, 0, s);
   else if (op.move) translate(op.move.list, -op.move.dx, -op.move.dy);
   else if (op.color) op.color.list.forEach((s, i) => s.c = op.color.from[i]);
@@ -1059,10 +1100,63 @@ function undo() {
 function redo() {
   const op = redoStack.pop(); if (!op) return;
   if (op.add) strokes.push(op.add);
+  else if (op.addMany) strokes.push(...op.addMany);
+  else if (op.pts) op.pts.list.forEach((s, i) => s.p = op.pts.after[i].slice());
   else if (op.erase) for (const [, s] of op.erase) { const k = strokes.indexOf(s); if (k >= 0) strokes.splice(k, 1); }
   else if (op.move) translate(op.move.list, op.move.dx, op.move.dy);
   else if (op.color) op.color.list.forEach(s => { if (s.t === "p") s.c = op.color.to; });
   undoStack.push(op); redraw(); inkChanged();
+}
+
+/* symbol library: clean, editable ink shapes for stacks and process flows */
+const SYMBOL_HINT = "\n\nSYMBOLS\nThe page may contain neat symbols from the app's library: a circle with a small inner circle is a roll (unwind or rewind); a rectangle with one circle inside is a rotary die station; a rectangle with two circles stacked inside is a print station; two touching circles are a laminating nip; a circle with a straight line through it is a slitter; a plain rectangle is a process step; thin wide rectangles stacked are material layers. Read them as parts of a process flow or stack and use the handwritten labels next to them.";
+function symCircle(cx, cy, r) { const p = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
+function symRect(x, y, w, h) { const p = []; const add = (x0, y0, x1, y1) => { const k = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6)); for (let i = 0; i < k; i++) p.push([x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k]); }; add(x, y, x + w, y); add(x + w, y, x + w, y + h); add(x + w, y + h, x, y + h); add(x, y + h, x, y); p.push([x, y]); return p; }
+function symLine(x0, y0, x1, y1) { const k = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6)); const p = []; for (let i = 0; i <= k; i++) p.push([x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k]); return p; }
+const SYMBOLS = [
+  { key: "roll", name: "Roll", make: () => [symCircle(50, 45, 40), symCircle(50, 45, 11)] },
+  { key: "unwind", name: "Unwind", make: () => [symCircle(45, 45, 38), symCircle(45, 45, 10), symLine(83, 45, 150, 45), symLine(150, 45, 138, 36), symLine(150, 45, 138, 54)] },
+  { key: "print", name: "Print station", make: () => [symRect(0, 0, 90, 110), symCircle(45, 32, 20), symCircle(45, 78, 20)] },
+  { key: "die", name: "Die station", make: () => [symRect(0, 0, 100, 80), symCircle(50, 40, 26)] },
+  { key: "lam", name: "Laminating nip", make: () => [symCircle(50, 28, 26), symCircle(50, 82, 26), symLine(0, 54, 24, 54), symLine(76, 54, 130, 54)] },
+  { key: "slit", name: "Slitter", make: () => [symCircle(45, 45, 32), symLine(0, 90, 90, 0)] },
+  { key: "step", name: "Process step", make: () => [symRect(0, 0, 160, 70)] },
+  { key: "arrow", name: "Arrow", make: () => [symLine(0, 20, 140, 20), symLine(140, 20, 124, 8), symLine(140, 20, 124, 32)] },
+  { key: "layers", name: "Layer stack", make: () => [symRect(0, 0, 240, 22), symRect(0, 26, 240, 22), symRect(0, 52, 240, 22), symRect(0, 78, 240, 22)] },
+];
+function symbolSvg(sym) {
+  const parts = sym.make(); let x1 = 0, y1 = 0; for (const p of parts) for (const [x, y] of p) { x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return `<svg viewBox="-6 -6 ${x1 + 12} ${y1 + 12}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${parts.map(p => `<polyline points="${p.map(q => q.map(v => v.toFixed(1)).join(",")).join(" ")}"/>`).join("")}</svg>`;
+}
+function insertSymbol(sym) {
+  if (!cur || cur.example) { toast("Open a page of your own first."); return; }
+  const parts = sym.make().map(p => p.map(([x, y]) => [x * 1.5, y * 1.5])); let w = 0, h = 0; for (const p of parts) for (const [x, y] of p) { w = Math.max(w, x); h = Math.max(h, y); }
+  const sc = $("#scroller"), cy = (sc.scrollTop + sc.clientHeight / 2 - sheetTop()) / scale;
+  const ox = Math.round(PAGE_W / 2 - w / 2), oy = Math.round(clamp(cy - h / 2, 20, cur.height - h - 20)), ts = Date.now();
+  const list = parts.map(p => { const pts = []; for (const [x, y] of p) pts.push(ox + x, oy + y, .6); return { t: "p", c: penColor, w: Math.max(2, settings.penW || 2.6), p: pts, ts }; });
+  strokes.push(...list); push({ addMany: list }); inkChanged();
+  setTool("lasso"); selection = { list, box: pad(bboxOf(list)) }; redraw(); showSelbar();
+  toast(sym.name + " added. Drag it into place with the Pencil, or make it bigger or smaller.");
+}
+function symbolsView() {
+  modal("Symbols for stacks and flows", body => {
+    const g = document.createElement("div"); g.className = "symgrid";
+    for (const sym of SYMBOLS) { const b = document.createElement("button"); b.className = "symcard"; b.innerHTML = symbolSvg(sym); const t = document.createElement("span"); t.textContent = sym.name; b.append(t); b.onclick = () => { closeModal(); insertSymbol(sym); }; g.append(b); }
+    const hint = document.createElement("small"); hint.style.color = "var(--muted)"; hint.textContent = "Symbols are added as normal ink, so you can move, resize, recolour or erase them. Write a label next to each one.";
+    body.append(g, hint);
+  });
+}
+function scaleSel(f) {
+  if (!selection) return;
+  const list = selection.list, b = bboxOf(list), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, before = list.map(s => s.p.slice());
+  for (const s of list) for (let i = 0; i < s.p.length; i += 3) { s.p[i] = cx + (s.p[i] - cx) * f; s.p[i + 1] = cy + (s.p[i + 1] - cy) * f; }
+  push({ pts: { list, before, after: list.map(s => s.p.slice()) } });
+  selection.box = pad(bboxOf(list)); redraw(); showSelbar(); inkChanged();
+}
+function dupSel() {
+  if (!selection) return;
+  const ts = Date.now(), list = selection.list.map(s => ({ ...s, p: s.p.map((v, i) => i % 3 === 2 ? v : v + 30), ts }));
+  strokes.push(...list); push({ addMany: list }); selection = { list, box: pad(bboxOf(list)) }; redraw(); showSelbar(); inkChanged();
 }
 
 /* quick palette (stands in for Pencil Pro squeeze): hold the Pencil still on the page */
@@ -1136,7 +1230,9 @@ function sections() {
 function secOf(n) { const s = sections(); if (n.example) return s[0].id; return s.find(x => x.id === n.section)?.id || (n.meeting && s.find(x => x.id === "s-meet")?.id) || s[0].id; }
 function curSec() { const s = sections(); return s.find(x => x.id === activeSec) || s[0]; }
 function setSec(id) { activeSec = id; lsSet("ln.sec", id); }
-function pagesIn(id) { const list = notes.filter(n => secOf(n) === id).sort((a, b) => b.updated - a.updated); if (!lsGet("ln.hideExample", false) && id === sections()[0].id) list.push(EXAMPLE); return list; }
+let activeTag = lsGet("ln.tag", "");
+function allTags() { const m = new Map(); for (const n of notes) for (const t of n.tags || []) m.set(t, (m.get(t) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(x => x[0]); }
+function pagesIn(id) { if (activeTag) return notes.filter(n => (n.tags || []).includes(activeTag)).sort((a, b) => b.updated - a.updated); const list = notes.filter(n => secOf(n) === id).sort((a, b) => b.updated - a.updated); if (!lsGet("ln.hideExample", false) && id === sections()[0].id) list.push(EXAMPLE); return list; }
 function saveSections() { store.saveSettings(settings).catch(() => {}); }
 function renderList() {
   const sec = curSec(), sl = $("#seclist"); sl.textContent = "";
@@ -1150,7 +1246,10 @@ function renderList() {
     b.onclick = () => { if (x.id === sec.id) return; setSec(x.id); const first = pagesIn(x.id)[0]; renderList(); if (first) openNote(first); };
     sl.append(b);
   }
-  $("#sec-name").textContent = sec.name;
+  $("#sec-name").textContent = activeTag ? "#" + activeTag : sec.name;
+  const tf = $("#tagfilter"), tags = allTags(); tf.textContent = ""; tf.hidden = !tags.length;
+  if (activeTag && !tags.includes(activeTag)) activeTag = "";
+  for (const t of ["", ...tags]) { const b = document.createElement("button"); b.textContent = t ? "#" + t : "All pages"; b.setAttribute("aria-pressed", String(t === activeTag)); b.onclick = () => { activeTag = t; lsSet("ln.tag", t); renderList(); }; tf.append(b); }
   const el = $("#nlist"); el.textContent = "";
   const list = pagesIn(sec.id);
   if (!list.length) { const p = document.createElement("p"); p.className = "pempty"; p.textContent = "No pages in this section yet. Tap + Page to start one."; el.append(p); }
@@ -1173,7 +1272,25 @@ function renderPageHead() {
   $("#crumb").textContent = (sec ? sec.name + "  ›  " : "") + noteTitle(cur);
   const d = new Date(cur.created || Date.now());
   $("#pgdate").textContent = cur.example ? "Example page" : d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + "   " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const tr = $("#tagrow"); tr.textContent = "";
+  if (!cur.example) {
+    for (const t of cur.tags || []) { const c = document.createElement("span"); c.className = "tag"; c.dir = "auto"; c.append("#" + t); const x = document.createElement("button"); x.className = "x"; x.setAttribute("aria-label", "Remove tag " + t); x.textContent = "×"; x.onclick = () => { cur.tags = cur.tags.filter(y => y !== t); noteChanged(); renderList(); }; c.append(x); tr.append(c); }
+    const a = document.createElement("button"); a.className = "tag add"; a.textContent = "+ Tag"; a.onclick = tagPage; tr.append(a);
+  }
   document.querySelectorAll("[data-paper]").forEach(b => b.setAttribute("aria-pressed", String((cur.paper || settings.paper) === b.dataset.paper)));
+}
+function tagPage() {
+  if (!cur || cur.example) { toast("Open a page of your own first."); return; }
+  modal("Tag this page", body => {
+    const inp = document.createElement("input"); inp.type = "text"; inp.id = "tag-in"; inp.dir = "auto"; inp.placeholder = "Customer, project, machine…";
+    const add = v => { v = String(v || "").trim().replace(/^#/, "").replace(/\s+/g, " ").slice(0, 40); if (!v) return; cur.tags = [...new Set([...(cur.tags || []), v])]; noteChanged(); renderList(); closeModal(); };
+    body.append(field("New tag", inp, "Tags group pages across sections, for example a customer or a project."));
+    const row = document.createElement("div"); row.className = "row"; row.append(btn("Add tag", "btn primary", () => add(inp.value))); body.append(row);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); add(inp.value); } });
+    const existing = allTags().filter(t => !(cur.tags || []).includes(t));
+    if (existing.length) { const r2 = document.createElement("div"); r2.className = "tagrow"; for (const t of existing) { const b = document.createElement("button"); b.className = "tag add"; b.textContent = "#" + t; b.onclick = () => add(t); r2.append(b); } body.append(field("Or pick one you used before", r2)); }
+    setTimeout(() => inp.focus(), 50);
+  });
 }
 function sectionForm(body, x, onSave) {
   const name = document.createElement("input"); name.type = "text"; name.value = x.name; name.dir = "auto"; name.id = "sec-in";
@@ -1262,6 +1379,41 @@ const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onlo
 function newNote(extra = {}) {
   const n = { id: uidGen(), kind: "note", title: "", created: Date.now(), updated: Date.now(), height: 1500, paper: settings.paper, structured: null, inkChunks: 0, inkRev: 0, convRev: 0, convTs: 0, section: (extra.meeting && !lsGet("ln.sec", null) ? "s-meet" : curSec().id), ...extra };
   notes.push(n); return n;
+}
+/* page templates: printed section headings on the paper, which Claude uses as headings */
+const TEMPLATES = [
+  { key: "meeting", name: "Meeting", meeting: true, sections: ["Discussion", "Decisions", "Action items"], hint: "Attendees and agenda at the top, then discussion, decisions and action items." },
+  { key: "supplier", name: "Supplier visit", sections: ["Supplier and people", "Materials discussed", "Prices and lead times", "Samples and trials", "Action items"], hint: "Who, which materials, prices, samples, follow-ups." },
+  { key: "trial", name: "Production trial", sections: ["Job and machine", "Material stack", "Settings", "Results", "Next steps"], hint: "Machine, stack, settings and results of a trial run." },
+  { key: "complaint", name: "Customer complaint", sections: ["Customer and job", "Problem", "Root cause", "Actions", "Follow-up"], hint: "From the problem to root cause and actions." },
+  { key: "oneone", name: "1-to-1", sections: ["Updates", "Issues", "Decisions", "Action items"], hint: "A short check-in with one person." },
+];
+const TPL_GAP = 300;
+function tplOf(n) { return n && TEMPLATES.find(x => x.key === n.template) || null; }
+function tplLayout(n) { const t = tplOf(n); return t ? t.sections.map((label, i) => ({ label, y: 50 + i * TPL_GAP })) : null; }
+function drawTemplate(ctx, n = cur) {
+  const L = tplLayout(n); if (!L) return;
+  ctx.save(); ctx.font = '600 18px "IBM Plex Sans Condensed", system-ui, sans-serif'; ctx.fillStyle = "#8a4fb8";
+  for (const s of L) { ctx.fillText(s.label.toUpperCase(), 100, s.y + 28); ctx.globalAlpha = .5; ctx.fillRect(100, s.y + 36, 840, 1.5); ctx.globalAlpha = 1; }
+  ctx.restore();
+}
+function tplPrompt(n) {
+  const t = tplOf(n); if (!t) return "";
+  return `\n\nTEMPLATE\nThis page uses the "${t.name}" template. Its printed purple section headings, top to bottom, are: ${t.sections.join(", ")}. They are part of the paper, not handwriting. Use them as level-2 headings, in this order, and put each piece of writing under the heading of the section it is written in. Writing under a section such as "Action items", "Actions", "Next steps" or "Follow-up" becomes to-dos.`;
+}
+function templatesView() {
+  modal("New page from a template", body => {
+    const g = document.createElement("div"); g.className = "tplgrid";
+    for (const t of TEMPLATES) { const b = document.createElement("button"); b.className = "tplcard"; const h = document.createElement("b"); h.textContent = t.name; const sm = document.createElement("small"); sm.textContent = t.hint; b.append(h, sm); b.onclick = () => { closeModal(); startTemplate(t.key); }; g.append(b); }
+    body.append(g);
+  });
+}
+async function startTemplate(key) {
+  const t = TEMPLATES.find(x => x.key === key); if (!t) return;
+  const extra = { template: key, title: t.name + " " + new Date().toLocaleDateString(), height: Math.max(1500, 50 + t.sections.length * TPL_GAP + 300) };
+  if (t.meeting) { extra.meeting = { date: today(), time: new Date().toTimeString().slice(0, 5), attendees: "", agenda: "" }; if (sections().some(x => x.id === "s-meet")) extra.section = "s-meet"; }
+  const n = newNote(extra); closeDrawer(); await openNote(n); saveNoteObj(n, "");
+  if (window.innerWidth < 900) setView("ink");
 }
 async function startNew(meeting) {
   const n = newNote(meeting ? { meeting: { date: today(), time: new Date().toTimeString().slice(0, 5), attendees: "", agenda: "" } } : {});
@@ -1378,6 +1530,7 @@ async function renderSlices(list, photo, maxCount) {
     const x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, c.width, c.height);
     x.setTransform(k, 0, 0, k, -b.x0 * k, -y * k);
     if (photo) x.drawImage(photo, 0, 0, PAGE_W, photo.naturalHeight * (PAGE_W / photo.naturalWidth));
+    drawTemplate(x);
     for (const s of list) drawStroke(x, s);
     slices.push(await new Promise(r => c.toBlob(r, "image/png")));
     if (slices.length >= maxCount) break;
@@ -1470,7 +1623,7 @@ async function convert({ scope = "page", list = null, quiet = false } = {}) {
   if (cur === n) renderNotes(); if (!quiet) showNotesOnPhone();
   const tier = settings.quality === "best" && (lim.modelTiers || []).includes("complex") ? "complex" : settings.quality === "fast" ? "quick" : undefined;
   try {
-    const r = await sample.json(buildPrompt(slices.length, scope, n), { images: slices, signal: ctl.signal, cache: false, ...(tier ? { modelTier: tier } : {}),
+    const r = await sample.json(buildPrompt(slices.length, scope, n) + tplPrompt(n) + SYMBOL_HINT, { images: slices, signal: ctl.signal, cache: false, ...(tier ? { modelTier: tier } : {}),
       onText: ({ text }) => { const el = $("#prog-t"); if (el) el.textContent = text.length > 20 ? `Writing structured notes… ${text.length} characters` : "Reading your handwriting…"; } });
     const res = normalize(r); sampleOK = true; needConsent = false; lastErr = null;
     for (const bl of res.blocks) { if (bl.yf && box) { bl.y0 = Math.round(box.y0 + bl.yf[0] * (box.y1 - box.y0)); bl.y1 = Math.round(box.y0 + bl.yf[1] * (box.y1 - box.y0)); } delete bl.yf; }
@@ -2235,6 +2388,49 @@ function mailtoHref(to, subject, body) {
   if (body.length > 1800) body = body.slice(0, 1800) + "\n…\n(Shortened. Paste the full note with Copy.)";
   return "mailto:" + encodeURIComponent(to.trim()).replace(/%2C/gi, ",").replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 }
+async function summarize(n) {
+  const prompt = `Write a short summary of these notes for the top of an email, in the notes' main language. Plain text: 2 to 4 sentences, then a line "Open actions:" followed by "- " bullets with owner and due date where known. No greeting, no sign-off. Do not invent anything.\n\nNOTES\n${toPlain(n, false)}`;
+  const { text } = await sample(prompt, { cache: false }); return String(text || "").trim();
+}
+function withSummary(n, sum) {
+  if (!sum) return n;
+  const lines = sum.split(/\n+/).map(x => x.replace(/^[-•]\s*/, "").trim()).filter(Boolean);
+  const blocks = [{ type: "heading", level: 2, text: "Summary" }, ...lines.map(t => ({ type: "bullet", indent: 0, text: t }))];
+  return { ...n, structured: { ...n.structured, blocks: [...blocks, ...(n.structured?.blocks || [])] } };
+}
+function sendView(n) {
+  if (!n || n.example && !n.structured) return;
+  if (!n.structured) { toast("Let Claude read the page first, then send it."); return; }
+  modal("Send with summary", body => {
+    const box = document.createElement("div"); box.className = "sendbox";
+    const to = document.createElement("input"); to.type = "email"; to.id = "send-to"; to.multiple = true; to.value = settings.recipients || ""; to.placeholder = "name@company.com";
+    const fmt = document.createElement("div"); fmt.className = "chips";
+    for (const [v, l] of [["pdf", "PDF"], ["docx", "Word"]]) { const lab = document.createElement("label"); const r = document.createElement("input"); r.type = "radio"; r.name = "sf"; r.value = v; r.checked = v === (settings.sendFmt || "pdf"); lab.append(r, document.createTextNode(l)); fmt.append(lab); }
+    const sumOn = document.createElement("label"); sumOn.className = "chips"; const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!sample && !isOffline(); cb.disabled = !sample || isOffline(); const cl = document.createElement("span"); cl.className = "chipbtn"; cl.append(cb, document.createTextNode(isOffline() ? "Summary needs a connection" : "Claude summary on top")); sumOn.append(cl);
+    const out = document.createElement("div"); const go = btn("Prepare", "btn primary", prepare);
+    box.append(field("To", to, "Separate several addresses with commas."), field("Format", fmt), sumOn, go, out); body.append(box);
+    async function prepare() {
+      const f = box.querySelector("input[name=sf]:checked")?.value || "pdf"; settings.sendFmt = f; settings.recipients = to.value; store.saveSettings(settings).catch(() => {});
+      go.disabled = true; go.textContent = cb.checked ? "Writing summary…" : "Preparing…"; out.textContent = "";
+      let sum = ""; if (cb.checked) { try { sum = await summarize(n); } catch (e) { toast("No summary: " + (e?.message || "error") + ". Sending without it."); } }
+      go.textContent = f === "pdf" ? "Making the PDF…" : "Making the Word file…";
+      let blob; try { blob = f === "pdf" ? await toPdf(withSummary(n, sum), false) : await toDocx(withSummary(n, sum), false); } catch (e) { go.disabled = false; go.textContent = "Prepare"; toast("Could not make the file: " + (e?.message || "error")); return; }
+      const name = slug(noteTitle(n)) + (f === "pdf" ? ".pdf" : ".docx"), subject = noteTitle(n), text = (sum ? sum + "\n\n" : "") + "The full notes are attached.";
+      go.remove();
+      if (sum) { const p = document.createElement("div"); p.className = "sum"; p.dir = "auto"; p.textContent = sum; out.append(p); }
+      const row = document.createElement("div"); row.className = "row"; row.style.flexWrap = "wrap"; out.append(row);
+      const file = new File([blob], name, { type: blob.type || (f === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document") });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        row.append(btn("Open in Mail…", "btn primary", async () => { try { await copyRich(null, text); await navigator.share({ files: [file], title: subject, text }); } catch (e) { if (e?.name !== "AbortError") toast("Sharing failed: " + (e?.message || "error")); } }));
+        const tip = document.createElement("small"); tip.style.color = "var(--muted)"; tip.textContent = "Pick Mail in the share sheet. The summary is also copied, in case Mail leaves it out."; out.append(tip);
+      } else {
+        row.append(btn("Save the " + (f === "pdf" ? "PDF" : "Word file"), "btn primary", () => saveFile(name, blob)));
+        const a = document.createElement("a"); a.className = "btn"; a.href = mailtoHref(to.value || "", subject, text + "\n(Attach the file you saved.)"); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Write the email"; row.append(a);
+        const tip = document.createElement("small"); tip.style.color = "var(--muted)"; tip.textContent = "Save the file first, then write the email and attach it. If the email does not open, the address is: " + (to.value || "(none)"); out.append(tip);
+      }
+    }
+  });
+}
 function shareSheet(n, todosOnlyDefault = false) {
   if (!n.structured) { toast("Convert the page first, then share the structured notes."); return; }
   modal("Share or export", body => {
@@ -2346,7 +2542,7 @@ function todosView() {
 /* ---------------- search all notes ---------------- */
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ًͯ-ٰٟ]/g, "").toLowerCase();
 function noteTexts(n) {
-  const out = [{ i: -1, t: noteTitle(n) }];
+  const out = [{ i: -1, t: noteTitle(n) + " " + (n.tags || []).map(t => "#" + t + " " + t).join(" ") }];
   if (n.meeting) out.push({ i: -1, t: [n.meeting.attendees, n.meeting.agenda].join(" ") });
   (n.structured?.blocks || []).forEach((b, i) => {
     let t = b.text || b.title || "";
@@ -2476,7 +2672,7 @@ async function backupAll() {
   try {
     const out = { app: "Liner Notes", version: 2, exported: new Date().toISOString(), settings, notes: [] };
     for (const n of notes) { const ink = n.id === cur?.id ? encodeInk(strokes) : await store.loadInk(n).catch(() => ""); const photo = await store.loadPhoto(n).catch(() => null); out.notes.push({ note: clean(n), ink, photo }); }
-    await saveFile(`liner-notes-backup-${today()}.json`, JSON.stringify(out));
+    if (await saveFile(`liner-notes-backup-${today()}.json`, JSON.stringify(out))) { lsSet("ln.lastBackup", Date.now()); toast("Backup saved. Keep it in iCloud Drive or Google Drive (Files app) so it is safe if the iPad is lost."); }
   } catch (e) { toast("Backup failed: " + (e?.message || "error")); }
 }
 async function restoreBackup(file) {
@@ -2620,7 +2816,7 @@ $("#audio-in").onchange = e => { const f = e.target.files?.[0]; e.target.value =
 $("#restore-in").onchange = e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) restoreBackup(f); };
 $("#b-morepaper").onclick = () => { if (!cur || cur.example) return; cur.height += 900; layoutSheet(); noteChanged(); };
 $("#b-menu").onclick = () => setNav(!navOpen()); $("#scrim").onclick = () => setNav(false);
-document.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => setRibbon(b.dataset.rt));
+document.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { if ($(".app").classList.contains("focus")) { $(".app").classList.remove("focus"); $("#r-focus").setAttribute("aria-pressed", "false"); requestAnimationFrame(layoutSheet); } setRibbon(b.dataset.rt); });
 const ownPage = () => { if (!cur || cur.example) { toast("Open a page of your own first."); return false; } return true; };
 $("#r-newpage").onclick = () => startNew(false);
 $("#r-move").onclick = movePage;
@@ -2643,6 +2839,16 @@ $("#r-settings").onclick = settingsView;
 $("#r-keys").onclick = shortcutsView;
 if (window.lnKeyDialog) { const k = document.createElement("button"); k.className = "rb"; k.innerHTML = '<svg class="icon"><use href="#i-key"/></svg>Claude key'; k.onclick = () => window.lnKeyDialog(); $("#r-keys").after(k); }
 $("#b-addsec").onclick = addSection;
+$("#r-tpl").onclick = templatesView;
+$("#r-tag").onclick = tagPage;
+$("#r-sym").onclick = symbolsView;
+$("#r-send").onclick = () => sendView(cur);
+$("#r-focus").onclick = () => { const on = !$(".app").classList.contains("focus"); $(".app").classList.toggle("focus", on); $("#r-focus").setAttribute("aria-pressed", String(on)); if (on) { setNav(false); toast("Focus: just the page. Tap a ribbon tab to bring the tools back."); } requestAnimationFrame(layoutSheet); };
+function applyTheme(t) { if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String((t || "auto") === b.dataset.themeSet))); if (cur?.structured) renderNotes(); }
+document.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { lsSet("ln.theme", b.dataset.themeSet); applyTheme(b.dataset.themeSet); });
+applyTheme(lsGet("ln.theme", "auto"));
+$("#r-backup").onclick = backupAll;
+$("#r-restore").onclick = () => $("#restore-in").click();
 $("#b-new").onclick = () => startNew(false);
 $("#b-newmeet").onclick = () => startNew(true);
 $("#photo-in").onchange = e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) importPhoto(f); };
@@ -2710,6 +2916,7 @@ async function boot() {
   renderList();
   if (pending.size) queue(() => store.syncPending());
   preloadExport(); updatePhase();
+  const lb = lsGet("ln.lastBackup", 0); if (notes.length >= 3 && Date.now() - lb > 7 * 864e5) setTimeout(() => toast(lb ? "It has been a week since your last backup. View, then Back up." : "Tip: back up your notes to iCloud Drive or Google Drive. View, then Back up."), 4000);
 }
 boot();
 })();
