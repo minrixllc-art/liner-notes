@@ -593,7 +593,7 @@ const DEFAULT_SETTINGS = {
   glossary: "Flexo, Digitaldruck, Etikett, label, liner, release liner, Glassine, PET liner, face stock, Haftmaterial, Klebstoff, adhesive, hotmelt, permanent, removable, BOPP, PP, PE, PET, Thermo, Thermotransfer, Laminat, Lack, varnish, UV, Kaltfolie, cold foil, Heißfolie, Stanzen, die-cut, Gitter, matrix strip, Schneiden, slitting, Rollenwechsel, Wickeln, rewind, Kern, core, Wickelrichtung, unwind, Rapport, repeat, Zylinder, Anilox, Klischee, plate, Rakel, µm, g/m², m/min, Laufmeter",
   corrections: {}, people: "",
   quality: "best", recipients: "", paper: "lined",
-  autoConvert: true, tilt: true, snap: true, scratch: true, pencilOnly: true, penW: 2.6, hlW: 22
+  autoConvert: true, tilt: true, snap: false, scratch: false, holdPalette: false, inkSafeV: 1, pencilOnly: true, penW: 2.6, hlW: 22
 };
 let settings = { ...DEFAULT_SETTINGS };
 
@@ -904,7 +904,8 @@ function resetHold(x, y) {
 function onHold() {
   if (!active) return;
   const L = pathLen(active.p);
-  if (L < 6) { // long-press: quick palette
+  if (L < 6) { // long-press: quick palette (off unless turned on in Settings, so a pause before writing never loses the stroke)
+    if (!settings.holdPalette) return;
     const [x, y] = [active.p[0], active.p[1]]; active = null; activeId = null; redraw(); openQuickPalette(x, y); return;
   }
   if (!settings.snap || active.t !== "p") return;
@@ -1093,17 +1094,21 @@ function inkChanged() {
   if (!cur || cur.example) return;
   cur.updated = Date.now(); cur.inkCount = strokes.length; cur.inkRev = (cur.inkRev || 0) + 1; dirty = true;
   status("Unsaved"); clearTimeout(inkTimer);
-  inkTimer = setTimeout(() => saveCurrent(true), 1500);
+  writeDraft();
+  inkTimer = setTimeout(() => saveCurrent(true), 300);
   scheduleAuto();
   if (cur.structured && cur.edited) renderNotesSoon();
 }
 function noteChanged() {
   if (!cur || cur.example) return;
-  cur.updated = Date.now(); dirty = true; status("Unsaved"); clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => saveCurrent(false), 1000);
+  cur.updated = Date.now(); dirty = true; status("Unsaved"); clearTimeout(noteTimer); writeDraft();
+  noteTimer = setTimeout(() => saveCurrent(false), 400);
 }
+/* every stroke is also written straight away to a small local draft, so a refresh or crash a moment later loses nothing */
+function writeDraft() { if (cur && !cur.example) lsSet("ln.draft", { id: cur.id, ts: Date.now(), ink: encodeInk(strokes), title: cur.title || "" }); }
 function saveCurrent(withInk) {
   const n = cur; if (!n || n.example) return Promise.resolve();
+  n.savedTs = Date.now(); if (withInk) n.inkSavedTs = n.savedTs;
   const inkStr = withInk ? encodeInk(strokes) : null; dirty = false;
   return saveNoteObj(n, inkStr);
 }
@@ -1243,6 +1248,10 @@ async function openNote(n) {
   try {
     const ink = await store.loadInk(n); if (cur !== n) return;
     strokes = decodeInk(ink);
+    const dr = lsGet("ln.draft", null);
+    if (dr && dr.id === n.id && dr.ts > (n.savedTs || 0) && (dr.title || "") !== (n.title || "")) { n.title = dr.title; $("#title").value = n.title; dirty = true; }
+    if (dr && dr.id === n.id && dr.ts > (n.inkSavedTs || 0) && dr.ink && dr.ink !== ink) { strokes = decodeInk(dr.ink); dirty = true; }
+    if (dirty) { saveCurrent(true); renderList(); }
     const ph = await store.loadPhoto(n).catch(() => null);
     if (ph) photoImg = await loadImg(ph);
     status(pending.has(n.id) ? "Saved on this iPad · syncs when online" : col ? "Saved" : "Saved on this iPad");
@@ -1402,6 +1411,7 @@ Marks and symbols:
 - Decisions ("decided", "beschlossen", "OK für", "✓ agreed", "décidé", "تقرر") become "decision".
 - Underlined, boxed, larger or capitalised lines are headings. Indented lines belong to the line above. Arrows "→" often mean an action.
 - Ignore crossed-out and scribbled-over text. Do not invent anything. Do not add summaries.
+- Transcribe every letter and word that is written. Never leave out a letter or word because it is hard to read: give your best reading instead.
 - If you are unsure of a word, wrap your best guess and up to two other likely readings as [[?best|other1|other2]], for example [[?Glassine|Classine]]. Use this sparingly but honestly.
 - Material stack drawings (horizontal bands drawn on top of each other, labels like face stock, adhesive, liner, laminate, varnish, with thicknesses) become a "stack" block. Layers from TOP (printed side) to BOTTOM (liner). Copy thickness or weight exactly as written.
 - Process flows (boxes, circles or words joined by arrows; machine or production steps) become a "flow" block with nodes and edges in the arrow direction. Keep branches and loops. Short ids like "a","b".
@@ -2399,7 +2409,8 @@ function settingsView() {
       tg("Only the Pencil writes; fingers scroll", "pencilOnly"),
       tg("Tilt the Pencil to shade wider", "tilt"),
       tg("Hold at the end of a line or box to straighten it", "snap", "Lines, rectangles, circles and ellipses snap clean."),
-      tg("Scratch out to delete", "scratch", "Scribble a tight zigzag over ink to delete it."));
+      tg("Scratch out to delete", "scratch", "Scribble a tight zigzag over ink to delete it. Off by default: fast handwriting can look like a scribble."),
+      tg("Hold the Pencil still to open the colour palette", "holdPalette", "Off by default, so resting the Pencil before you write never loses a stroke."));
     body.append(pen);
     const q = document.createElement("div"); q.className = "field"; const ql = document.createElement("span"); ql.className = "l"; ql.textContent = "Recognition"; q.append(ql);
     const qc = document.createElement("div"); qc.className = "chips";
@@ -2651,6 +2662,7 @@ document.addEventListener("keydown", e => {
 $("#title").addEventListener("input", e => { if (!cur || cur.example) return; cur.title = e.target.value; noteChanged(); renderList(); });
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!navWide() && navOpen() && $("#scrim").hidden) setNav(false); fitView(); layoutSheet(); if (selection) showSelbar(); if (cur?.structured && !document.activeElement?.closest?.("#notes")) renderNotes(); }, 150); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => cur?.structured && renderNotes());
+window.addEventListener("pagehide", () => { if (cur && !cur.example) { writeDraft(); if (dirty) { clearTimeout(inkTimer); clearTimeout(noteTimer); saveCurrent(true); } } });
 document.addEventListener("visibilitychange", () => { if (document.hidden && cur && !cur.example && dirty) { clearTimeout(inkTimer); clearTimeout(noteTimer); saveCurrent(true); } });
 window.addEventListener("online", () => { queue(() => store.syncPending()); lastErr = null; updatePhase(); scheduleAuto(); toast("Back online. Syncing and reading your new writing."); preloadExport(); });
 window.addEventListener("offline", () => { clearTimeout(autoT); autoPending = false; updatePhase(); toast("You're offline. Keep writing: everything is saved on this iPad."); });
@@ -2660,6 +2672,7 @@ setInterval(() => { if (pending.size) queue(() => store.syncPending()); }, 30000
 
 /* ---------------- boot ---------------- */
 async function boot() {
+  try { navigator.storage?.persist?.(); } catch {}
   renderSwatches(); renderSizeDot(); fitView();
   setRibbon(["home", "draw", "insert", "view"].includes(lsGet("ln.rt", "draw")) ? lsGet("ln.rt", "draw") : "draw");
   setNav(navWide() ? lsGet("ln.nav", true) : false);
@@ -2673,7 +2686,7 @@ async function boot() {
   try { pending = new Set((await kv.get("pending")) || []); } catch {}
   try {
     const st = await store.loadSettings();
-    if (st) { const { kind, ...rest } = st; settings = { ...DEFAULT_SETTINGS, ...rest }; if (settings.langV !== 2) { settings.langs = [...new Set([...(settings.langs || []), ...DEFAULT_SETTINGS.langs])]; settings.langV = 2; } renderSizeDot(); }
+    if (st) { const { kind, ...rest } = st; settings = { ...DEFAULT_SETTINGS, ...rest }; if (settings.langV !== 2) { settings.langs = [...new Set([...(settings.langs || []), ...DEFAULT_SETTINGS.langs])]; settings.langV = 2; } if (settings.inkSafeV !== 1) { settings.snap = false; settings.scratch = false; settings.holdPalette = false; settings.inkSafeV = 1; store.saveSettings(settings).catch(() => {}); } renderSizeDot(); }
     const r = await store.listNotes(); notes = r.notes;
     // older version kept notes in localStorage only
     if (!col && !notes.length) { const old = lsGet("ln.notes", []); for (const n of old) { notes.push(n); await store.saveNote(n, lsGet("ln.ink." + n.id, "")).catch(() => {}); } }
