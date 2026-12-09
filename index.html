@@ -944,6 +944,17 @@ function pt(e) {
   return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale, Math.min(2.5, pr)];
 }
 const pencilOnly = () => settings.pencilOnly !== false;
+/* palm rejection: while the Pencil is on or near the glass, the hand is ignored everywhere */
+let lastPenT = -1e9, panScroll0 = null;
+const palmOn = () => settings.palm !== false;
+const penRecent = (ms = 900) => palmOn() && (activeId != null && penDown || performance.now() - lastPenT < ms);
+let penDown = false;
+const isPalm = e => e.pointerType === "touch" && palmOn() && (penRecent() || Math.max(e.width || 0, e.height || 0) > 44);
+for (const t of ["pointerdown", "pointermove", "pointerup"]) document.addEventListener(t, e => { if (e.pointerType === "pen") { lastPenT = performance.now(); if (t === "pointerdown") penDown = true; if (t === "pointerup") penDown = false; } }, true);
+document.addEventListener("pointercancel", e => { if (e.pointerType === "pen") penDown = false; }, true);
+let palmBlockUntil = 0;
+document.addEventListener("touchstart", e => { if (!palmOn() || [...e.touches].some(t => t.touchType === "stylus")) return; if (penRecent() || [...e.changedTouches].some(t => (t.radiusX || 0) > 22)) { palmBlockUntil = performance.now() + 1200; if (!e.target.closest?.("#cv-live")) e.preventDefault(); } }, { capture: true, passive: false });
+document.addEventListener("click", e => { if (palmOn() && performance.now() < palmBlockUntil && e.pointerType !== "pen" && e.pointerType !== "mouse" && !e.target.closest?.("#cv-live")) { e.preventDefault(); e.stopPropagation(); } }, true);
 function resetHold(x, y) {
   clearTimeout(holdT); holdAnchor = [x, y];
   holdT = setTimeout(onHold, 600);
@@ -963,6 +974,8 @@ function onHold() {
 live.addEventListener("pointerdown", e => {
   closeQuickPalette(); closeMenu();
   if (!cur) return;
+  if (e.pointerType === "pen" && pan && palmOn()) { cancelAnimationFrame(inertiaRaf); if (panScroll0 && performance.now() - pan.lt0 < 700) { $("#scroller").scrollTop = panScroll0[0]; $("#scroller").scrollLeft = panScroll0[1]; } pan = null; tapT = null; }
+  if (isPalm(e)) { e.preventDefault(); return; }
   if ((e.pointerType === "touch" && (pencilOnly() || cur.example || replay)) || tool === "scroll") { e.preventDefault(); try { live.setPointerCapture(e.pointerId); } catch {} panStart(e); return; }
   if (replay) { e.preventDefault(); seekToInk(...pt(e)); return; }
   if (cur.example) { toast("This is the example. Open the list (top left) and tap New note to write your own."); return; }
@@ -1025,7 +1038,7 @@ live.addEventListener("pointerup", e => { if (pan && e.pointerId === pan.id) ret
 live.addEventListener("pointercancel", e => { if (pan && e.pointerId === pan.id) return panEnd(e, false); endStroke(e); });
 /* fingers scroll the page (the Pencil never does), with momentum; a finger tap on handwriting finds its note */
 let pan = null, inertiaRaf = 0;
-function panStart(e) { if (pan) { pan.multi = true; return; } cancelAnimationFrame(inertiaRaf); pan = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: Date.now(), lt: performance.now(), vy: 0, moved: false, multi: false }; }
+function panStart(e) { if (pan) { pan.multi = true; return; } cancelAnimationFrame(inertiaRaf); const sc0 = $("#scroller"); panScroll0 = [sc0.scrollTop, sc0.scrollLeft]; pan = { lt0: performance.now(), id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: Date.now(), lt: performance.now(), vy: 0, moved: false, multi: false }; }
 function panMove(e) {
   const sc = $("#scroller"), dy = e.clientY - pan.y, dx = e.clientX - pan.x;
   sc.scrollTop -= dy; sc.scrollLeft -= dx;
@@ -1034,7 +1047,7 @@ function panMove(e) {
 }
 function panEnd(e, ok) {
   const p = pan; pan = null; if (!ok) return;
-  if (!p.moved && !p.multi && Date.now() - p.t < 350) { const [x, y] = pt(e); if (replay) seekToInk(x, y); else tapLocate(x, y); return; }
+  if (!p.moved && !p.multi && Date.now() - p.t < 350 && !penRecent(1500)) { const [x, y] = pt(e); if (replay) seekToInk(x, y); else tapLocate(x, y); return; }
   if (performance.now() - p.lt > 90) return;
   let v = p.vy * 16; const sc = $("#scroller");
   const step = () => { if (Math.abs(v) < .4) return; sc.scrollTop -= v; v *= .94; inertiaRaf = requestAnimationFrame(step); };
@@ -1045,7 +1058,7 @@ let tapT = null;
 live.addEventListener("touchstart", e => {
   const stylus = [...e.touches].some(t => t.touchType === "stylus");
   if (stylus || !pencilOnly()) e.preventDefault();
-  if (!stylus && e.touches.length >= 2) tapT = { n: e.touches.length, t: Date.now(), x: [...e.touches].map(t => [t.clientX, t.clientY]), moved: false };
+  if (!stylus && e.touches.length >= 2 && !penRecent(1500)) tapT = { n: e.touches.length, t: Date.now(), x: [...e.touches].map(t => [t.clientX, t.clientY]), moved: false };
 }, { passive: false });
 live.addEventListener("touchmove", e => {
   if ([...e.touches].some(t => t.touchType === "stylus") || !pencilOnly()) e.preventDefault();
@@ -1054,7 +1067,7 @@ live.addEventListener("touchmove", e => {
 live.addEventListener("touchend", e => {
   if (!tapT || e.touches.length) return;
   const g = tapT; tapT = null;
-  if (!g.moved && Date.now() - g.t < 320 && !cur?.example) { if (g.n === 2) { undo(); toast("Undo"); } else if (g.n === 3) { redo(); toast("Redo"); } }
+  if (!g.moved && Date.now() - g.t < 320 && !cur?.example && !penRecent(1500)) { if (g.n === 2) { undo(); toast("Undo"); } else if (g.n === 3) { redo(); toast("Redo"); } }
 });
 
 function showHover(e) {
@@ -2759,6 +2772,7 @@ function settingsView() {
     const pen = document.createElement("div"); pen.className = "field"; const pl2 = document.createElement("span"); pl2.className = "l"; pl2.textContent = "Writing"; pen.append(pl2,
       tg("Build notes automatically while I write", "autoConvert", "Notes update a few seconds after you pause. Claude asks for permission once."),
       tg("Only the Pencil writes; fingers scroll", "pencilOnly"),
+      tg("Ignore my hand while I write (palm rejection)", "palm", "While the Pencil is on or just above the screen, a resting hand can't scroll, undo or tap buttons."),
       tg("Tilt the Pencil to shade wider", "tilt"),
       tg("Hold at the end of a line or box to straighten it", "snap", "Lines, rectangles, circles and ellipses snap clean."),
       tg("Scratch out to delete", "scratch", "Scribble a tight zigzag over ink to delete it. Off by default: fast handwriting can look like a scribble."),
