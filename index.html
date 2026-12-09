@@ -155,6 +155,8 @@ label.rb{cursor:pointer}
 .tplgrid,.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tplcard,.symcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;min-height:44px}
 .tplcard:hover,.symcard:hover{border-color:var(--accent)}
+.symgrid.ill .symcard{background:#ffffff;color:#16202b}.symgrid.ill svg{width:100%;height:auto;max-height:110px}
+.symhead{font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}.symhead:first-child{margin-top:0}
 .tplcard b{font-size:15px}.tplcard small{color:var(--muted);font-size:12px;line-height:1.35}
 .symcard{align-items:center}.symcard svg{width:96px;height:64px;color:var(--fg)}.symcard span{font-size:13px}
 .app.focus .rbody{display:none}
@@ -824,6 +826,13 @@ function paper(ctx) {
 }
 function drawStroke(ctx, s, alpha = 1) {
   const p = s.p; if (!p.length) return;
+  if (s.t === "o") {
+    const x0 = Math.min(p[0], p[3]), y0 = Math.min(p[1], p[4]), w = Math.abs(p[3] - p[0]), h = Math.abs(p[4] - p[1]), im = illImg(s.c.slice(1));
+    ctx.save(); ctx.globalAlpha = alpha;
+    if (im && im.complete && im.naturalWidth) ctx.drawImage(im, x0, y0, w, h);
+    else { ctx.strokeStyle = "#9aa6b2"; ctx.setLineDash([6, 4]); ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h); }
+    ctx.restore(); return;
+  }
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   if (s.t === "h") {
     ctx.globalAlpha = .38 * alpha; ctx.globalCompositeOperation = "multiply";
@@ -858,6 +867,7 @@ function drawLive(extra) {
     const b = selection.box;
     lctx.save(); lctx.setLineDash([8, 6]); lctx.lineWidth = 1.5 / scale * 1.2; lctx.strokeStyle = "#0a6f99";
     lctx.fillStyle = "rgba(10,111,153,.06)"; lctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); lctx.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); lctx.restore();
+    if (tool === "lasso") { const r = 9 / Math.max(.4, scale) * .6; lctx.save(); lctx.fillStyle = "#ffffff"; lctx.strokeStyle = "#0a6f99"; lctx.lineWidth = 2 / Math.max(.4, scale) * .6; lctx.beginPath(); lctx.arc(b.x1, b.y1, r, 0, 7); lctx.fill(); lctx.stroke(); lctx.restore(); }
   }
   if (extra) extra(lctx);
 }
@@ -869,6 +879,8 @@ function bboxOf(list) {
   return x0 > x1 ? null : { x0, y0, x1, y1 };
 }
 function pathLen(p) { let L = 0; for (let i = 3; i < p.length; i += 3) L += Math.hypot(p[i] - p[i - 3], p[i + 1] - p[i - 2]); return L; }
+function inObj(s, x, y, m) { return x >= Math.min(s.p[0], s.p[3]) - m && x <= Math.max(s.p[0], s.p[3]) + m && y >= Math.min(s.p[1], s.p[4]) - m && y <= Math.max(s.p[1], s.p[4]) + m; }
+function handleHit(x, y) { if (!selection) return false; const b = selection.box, r = 22 / Math.max(.4, scale) * .6; return Math.abs(x - b.x1) < r && Math.abs(y - b.y1) < r; }
 function inPoly(x, y, poly) { let ins = false; for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) { const xi = poly[i], yi = poly[i + 1], xj = poly[j], yj = poly[j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi) ins = !ins; } return ins; }
 
 /* shape snapping: hold the Pencil still at the end of a stroke */
@@ -911,6 +923,7 @@ function scratchTargets(s) {
   if (Math.max(rx, ry) < 5 || pathLen(p) < 2.4 * (w + h)) return null;
   const m = 4, hits = [];
   strokes.forEach((t, k) => {
+    if (t.t === "o") return;
     let inside = 0; const n = t.p.length / 3;
     for (let i = 0; i < t.p.length; i += 3) if (t.p[i] >= b.x0 - m && t.p[i] <= b.x1 + m && t.p[i + 1] >= b.y0 - m && t.p[i + 1] <= b.y1 + m) inside++;
     if (inside / n >= .5) hits.push([k, t]);
@@ -919,7 +932,7 @@ function scratchTargets(s) {
 }
 
 /* ---------------- pointer input ---------------- */
-let active = null, erasing = null, activeId = null, lasso = null, moving = null, holdT = null, holdAnchor = null;
+let active = null, erasing = null, activeId = null, lasso = null, moving = null, resizing = null, holdT = null, holdAnchor = null;
 function pt(e) {
   const r = live.getBoundingClientRect();
   let pr = e.pointerType === "pen" ? (e.pressure || .5) : .5;
@@ -957,6 +970,8 @@ live.addEventListener("pointerdown", e => {
   e.preventDefault(); try { live.setPointerCapture(e.pointerId); } catch {} activeId = e.pointerId; $("#hover").hidden = true;
   const [x, y, pr] = pt(e);
   if (tool === "lasso") {
+    if (handleHit(x, y)) { const b = bboxOf(selection.list); resizing = { ax: b.x0, ay: b.y0, d0: Math.max(10, Math.hypot(x - b.x0, y - b.y0)), before: selection.list.map(s => s.p.slice()), f: 1 }; $("#selbar").hidden = true; return; }
+    if (!(selection && x >= selection.box.x0 && x <= selection.box.x1 && y >= selection.box.y0 && y <= selection.box.y1)) { const o = [...strokes].reverse().find(s => s.t === "o" && inObj(s, x, y, 4)); if (o) { selection = { list: [o], box: pad(bboxOf([o])) }; drawLive(); moving = { x, y, dx: 0, dy: 0 }; $("#selbar").hidden = true; return; } }
     if (selection && x >= selection.box.x0 && x <= selection.box.x1 && y >= selection.box.y0 && y <= selection.box.y1) { moving = { x, y, dx: 0, dy: 0 }; $("#selbar").hidden = true; return; }
     clearSelection(); lasso = [x, y]; return;
   }
@@ -974,6 +989,7 @@ live.addEventListener("pointermove", e => {
     const [x, y, pr] = pt(ev);
     if (erasing) { eraseAt(x, y); continue; }
     if (lasso) { lasso.push(x, y); continue; }
+    if (resizing) { const f = clamp(Math.hypot(x - resizing.ax, y - resizing.ay) / resizing.d0, .15, 8); resizing.f = f; selection.list.forEach((s, j) => { const b = resizing.before[j]; for (let i = 0; i < b.length; i += 3) { s.p[i] = resizing.ax + (b[i] - resizing.ax) * f; s.p[i + 1] = resizing.ay + (b[i + 1] - resizing.ay) * f; } }); selection.box = pad(bboxOf(selection.list)); continue; }
     if (moving) { const dx = x - moving.x - moving.dx, dy = y - moving.y - moving.dy; moving.dx += dx; moving.dy += dy; translate(selection.list, dx, dy); continue; }
     if (!active || active.snapped) continue;
     const p = active.p, lx = p[p.length - 3], ly = p[p.length - 2];
@@ -983,7 +999,7 @@ live.addEventListener("pointermove", e => {
     if (active.t === "p") { bctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); bctx.save(); bctx.lineCap = "round"; bctx.strokeStyle = active.c; segment(bctx, active, p.length - 3); bctx.restore(); }
   }
   if (lasso) drawLive(c => { c.save(); c.setLineDash([6, 5]); c.strokeStyle = "#0a6f99"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(lasso[0], lasso[1]); for (let i = 2; i < lasso.length; i += 2) c.lineTo(lasso[i], lasso[i + 1]); c.stroke(); c.restore(); });
-  else if (moving) redraw();
+  else if (moving || resizing) redraw();
   else if (active && active.t === "h") drawLive(c => drawStroke(c, active));
 });
 live.addEventListener("pointerleave", () => { $("#hover").hidden = true; });
@@ -991,6 +1007,7 @@ function endStroke(e) {
   if (e.pointerId !== activeId) return; activeId = null; clearTimeout(holdT); holdAnchor = null;
   if (erasing) { if (erasing.length) { push({ erase: erasing }); inkChanged(); } erasing = null; return; }
   if (lasso) { finishLasso(); return; }
+  if (resizing) { const r = resizing; resizing = null; if (Math.abs(r.f - 1) > .01) { push({ pts: { list: selection.list, before: r.before, after: selection.list.map(s => s.p.slice()) } }); inkChanged(); } selection.box = pad(bboxOf(selection.list)); redraw(); showSelbar(); return; }
   if (moving) { const m = moving; moving = null; if (Math.abs(m.dx) + Math.abs(m.dy) > .5) { push({ move: { list: selection.list, dx: m.dx, dy: m.dy } }); selection.box = pad(bboxOf(selection.list)); inkChanged(); } redraw(); showSelbar(); return; }
   if (!active) return;
   const s = active; active = null;
@@ -1053,6 +1070,7 @@ function eraseAt(x, y) {
   const r = 14; let hit = false;
   for (let k = strokes.length - 1; k >= 0; k--) {
     const p = strokes[k].p, rr = r + strokes[k].w / 2;
+    if (strokes[k].t === "o") { if (inObj(strokes[k], x, y, 0)) { erasing.push([k, strokes[k]]); strokes.splice(k, 1); hit = true; } continue; }
     for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i] - x) < rr && Math.abs(p[i + 1] - y) < rr) { erasing.push([k, strokes[k]]); strokes.splice(k, 1); hit = true; break; }
   }
   if (hit) redraw();
@@ -1062,7 +1080,7 @@ const pad = b => b && ({ x0: b.x0 - 10, y0: b.y0 - 10, x1: b.x1 + 10, y1: b.y1 +
 function finishLasso() {
   const poly = lasso; lasso = null;
   if (poly.length < 8) { drawLive(); return; }
-  const list = strokes.filter(s => { let k = 0; const n = s.p.length / 3; for (let i = 0; i < s.p.length; i += 3) if (inPoly(s.p[i], s.p[i + 1], poly)) k++; return k / n >= .6; });
+  const list = strokes.filter(s => { if (s.t === "o") return inPoly((s.p[0] + s.p[3]) / 2, (s.p[1] + s.p[4]) / 2, poly); let k = 0; const n = s.p.length / 3; for (let i = 0; i < s.p.length; i += 3) if (inPoly(s.p[i], s.p[i + 1], poly)) k++; return k / n >= .6; });
   if (!list.length) { drawLive(); toast("Nothing inside the loop. Draw it around the ink you want."); return; }
   selection = { list, box: pad(bboxOf(list)) }; drawLive(); showSelbar();
 }
@@ -1109,7 +1127,93 @@ function redo() {
 }
 
 /* symbol library: clean, editable ink shapes for stacks and process flows */
-const SYMBOL_HINT = "\n\nSYMBOLS\nThe page may contain neat symbols from the app's library: a circle with a small inner circle is a roll (unwind or rewind); a rectangle with one circle inside is a rotary die station; a rectangle with two circles stacked inside is a print station; two touching circles are a laminating nip; a circle with a straight line through it is a slitter; a plain rectangle is a process step; thin wide rectangles stacked are material layers. Read them as parts of a process flow or stack and use the handwritten labels next to them.";
+/* realistic converting illustrations: shaded vector drawings, one style, placed as objects */
+const ILL_DEFS = `<defs>
+<linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".35" stop-color="#d3d9df"/><stop offset=".7" stop-color="#8f99a4"/><stop offset="1" stop-color="#c9d0d7"/></linearGradient>
+<radialGradient id="sr" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d2d8de"/><stop offset=".85" stop-color="#8a949f"/><stop offset="1" stop-color="#666f79"/></radialGradient>
+<radialGradient id="rb" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#7d838b"/><stop offset=".6" stop-color="#3b4047"/><stop offset="1" stop-color="#1e2227"/></radialGradient>
+<radialGradient id="mt" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#efe7d6"/><stop offset=".85" stop-color="#fbf8f1"/><stop offset="1" stop-color="#e2d8c4"/></radialGradient>
+<linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset=".45" stop-color="#f1ebdf"/><stop offset=".85" stop-color="#cfc5b2"/><stop offset="1" stop-color="#e6dfd1"/></linearGradient>
+<linearGradient id="fr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a7b8e"/><stop offset="1" stop-color="#3a4757"/></linearGradient>
+<linearGradient id="pn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#d5dbe2"/></linearGradient>
+<linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4ddd0"/></linearGradient>
+<linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset=".4" stop-color="#d9b252"/><stop offset=".75" stop-color="#9c7624"/><stop offset="1" stop-color="#d4b25c"/></linearGradient>
+<linearGradient id="cy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3f2"/><stop offset="1" stop-color="#0a7fb0"/></linearGradient>
+<radialGradient id="uv" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#b98cff" stop-opacity=".9"/><stop offset="1" stop-color="#b98cff" stop-opacity="0"/></radialGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#1b2430" flood-opacity=".28"/></filter>
+</defs>`;
+const ILL = (() => {
+  const cyl = (cx, cy, r, f = "sr") => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${f})" stroke="#4d5661" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${(r * .2).toFixed(1)}" fill="url(#sr)" stroke="#4d5661" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${(r * .07).toFixed(1)}" fill="#3a424b"/>`;
+  const mroll = (cx, cy, r) => { let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#mt)" stroke="#a89a80" stroke-width="1.2"/>`; for (let k = .45; k < 1; k += .09) s += `<circle cx="${cx}" cy="${cy}" r="${(r * k).toFixed(1)}" fill="none" stroke="#c9bda5" stroke-width=".7" opacity=".8"/>`; return s + `<circle cx="${cx}" cy="${cy}" r="${(r * .34).toFixed(1)}" fill="#c69560" stroke="#8a5f2e" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${(r * .25).toFixed(1)}" fill="#f6efe3" stroke="#8a5f2e" stroke-width=".8"/><circle cx="${cx}" cy="${cy}" r="${(r * .12).toFixed(1)}" fill="url(#sr)" stroke="#4d5661"/>`; };
+  const web = (d, w = 4) => `<path d="${d}" fill="none" stroke="#8c8172" stroke-width="${w + 1.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fbf8f1" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const arrow = (x, y, dir = 1) => `<path d="M${x} ${y - 5} l${8 * dir} 5 l${-8 * dir} 5 z" fill="#0a6f99"/>`;
+  const stand = (x, y, h) => `<path d="M${x - 26} ${y + h} L${x - 6} ${y} L${x + 6} ${y} L${x + 26} ${y + h} Z" fill="url(#fr)" stroke="#2c3743" stroke-width="1"/><rect x="${x - 34}" y="${y + h - 2}" width="68" height="7" rx="2" fill="#3a4757"/>`;
+  const frame = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="url(#pn)" stroke="#9aa6b2" stroke-width="1.2" filter="url(#sh)"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="7" rx="3" fill="#7719aa" opacity=".85"/>`;
+  return [
+    { key: "roll3d", name: "Material roll", w: 200, h: 140, svg: () => {
+      const cx = 52, cy = 70, ry = 52, rx = 20, L = 120;
+      let rings = ""; for (let k = .45; k < 1; k += .1) rings += `<ellipse cx="${cx}" cy="${cy}" rx="${(rx * k).toFixed(1)}" ry="${(ry * k).toFixed(1)}" fill="none" stroke="#c9bda5" stroke-width=".7"/>`;
+      return `<g filter="url(#sh)"><path d="M${cx} ${cy - ry} L${cx + L} ${cy - ry} A${rx} ${ry} 0 0 1 ${cx + L} ${cy + ry} L${cx} ${cy + ry} Z" fill="url(#mb)" stroke="#a89a80" stroke-width="1.2"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#mt)" stroke="#a89a80" stroke-width="1.2"/></g>${rings}
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx * .34}" ry="${ry * .34}" fill="#c69560" stroke="#8a5f2e" stroke-width="1.2"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .24}" ry="${ry * .24}" fill="#f6efe3" stroke="#8a5f2e" stroke-width=".8"/>
+      <path d="M${cx + 14} ${cy - ry + 6} L${cx + L - 6} ${cy - ry + 6}" stroke="#fff" stroke-width="3" opacity=".8"/>`; } },
+    { key: "unwind", name: "Unwind", w: 220, h: 150, svg: () => `${stand(62, 62, 80)}${web("M62 112 L210 112")}<g filter="url(#sh)">${mroll(62, 62, 50)}</g>${arrow(196, 112)}` },
+    { key: "rewind", name: "Rewind", w: 220, h: 150, svg: () => `${stand(158, 62, 80)}${web("M8 112 L158 112")}<g filter="url(#sh)">${mroll(158, 62, 50)}</g>${arrow(80, 112)}` },
+    { key: "print", name: "Flexo print station", w: 220, h: 190, svg: () => `${frame(20, 4, 180, 182)}
+      <g filter="url(#sh)">${cyl(110, 52, 34)}</g>
+      <g filter="url(#sh)"><circle cx="110" cy="114" r="24" fill="url(#sr)" stroke="#4d5661" stroke-width="1.2"/><path d="M88 104 A24 24 0 0 1 132 104" fill="none" stroke="#0a7fb0" stroke-width="5" opacity=".9"/><circle cx="110" cy="114" r="5" fill="url(#sr)" stroke="#4d5661"/></g>
+      <g filter="url(#sh)"><circle cx="150" cy="150" r="17" fill="url(#sr)" stroke="#4d5661" stroke-width="1.2"/><circle cx="150" cy="150" r="17" fill="none" stroke="#6b7580" stroke-width="2" stroke-dasharray="1.5 2" opacity=".6"/></g>
+      <path d="M122 168 Q150 182 178 168 L178 178 Q150 186 122 178 Z" fill="url(#cy)" stroke="#0a5f86"/>
+      <path d="M164 134 L176 126" stroke="#3a424b" stroke-width="3" stroke-linecap="round"/>
+      ${web("M0 88 L220 88", 3.5)}${arrow(206, 88)}` },
+    { key: "die", name: "Rotary die station", w: 220, h: 180, svg: () => {
+      let knives = ""; for (let a = 0; a < 360; a += 40) { const r1 = 36, r2 = 41, t = a * Math.PI / 180; knives += `<line x1="${110 + r1 * Math.cos(t)}" y1="${60 + r1 * Math.sin(t)}" x2="${110 + r2 * Math.cos(t)}" y2="${60 + r2 * Math.sin(t)}" stroke="#7a5a18" stroke-width="2.4" stroke-linecap="round"/>`; }
+      return `${frame(30, 4, 160, 172)}<g filter="url(#sh)"><circle cx="110" cy="60" r="38" fill="url(#au)" stroke="#7a5a18" stroke-width="1.4"/>${knives}<circle cx="110" cy="60" r="8" fill="url(#sr)" stroke="#4d5661"/></g>
+      <g filter="url(#sh)">${cyl(110, 136, 34)}</g>${web("M0 100 L220 100", 3.5)}${arrow(206, 100)}`; } },
+    { key: "lam", name: "Laminating nip", w: 230, h: 180, svg: () => `<g filter="url(#sh)">${mroll(186, 32, 26)}</g>${web("M186 58 Q150 70 115 86", 2.5)}
+      <g filter="url(#sh)"><circle cx="105" cy="62" r="28" fill="url(#rb)" stroke="#16191d" stroke-width="1.2"/><circle cx="105" cy="62" r="6" fill="url(#sr)" stroke="#4d5661"/></g>
+      <g filter="url(#sh)">${cyl(105, 118, 28)}</g>${web("M0 90 L105 90", 3)}${web("M105 90 L230 90", 5.5)}${arrow(216, 90)}` },
+    { key: "slit", name: "Slitter", w: 230, h: 150, svg: () => {
+      let blades = ""; for (const y of [48, 75, 102]) blades += `<g filter="url(#sh)"><ellipse cx="110" cy="${y}" rx="9" ry="22" fill="url(#st)" stroke="#4d5661" stroke-width="1"/><ellipse cx="110" cy="${y}" rx="3" ry="7" fill="#5a636d"/></g>`;
+      return `<path d="M0 40 L110 40 L110 110 L0 110 Z" fill="url(#wb)" stroke="#8c8172" stroke-width="1.2"/>
+      <path d="M110 40 L225 22 L225 52 L110 61 Z M110 63 L225 60 L225 88 L110 86 Z M110 88 L225 96 L225 126 L110 110 Z" fill="url(#wb)" stroke="#8c8172" stroke-width="1.2"/>
+      <rect x="106" y="10" width="8" height="130" rx="4" fill="url(#st)" stroke="#4d5661"/>${blades}${arrow(40, 75)}`; } },
+    { key: "matrix", name: "Matrix stripping", w: 240, h: 170, svg: () => {
+      let left = "", right = ""; for (let x = 8; x < 104; x += 30) left += `<rect x="${x}" y="125" width="24" height="7" rx="3" fill="none" stroke="#8c8172" stroke-width=".9" stroke-dasharray="3 2"/>`;
+      for (let x = 128; x < 236; x += 30) right += `<rect x="${x}" y="124" width="24" height="9" rx="3" fill="#ffffff" stroke="#8c8172" filter="url(#sh)"/>`;
+      return `<rect x="0" y="133" width="240" height="6" rx="2" fill="#d8c08f" stroke="#9c8250"/>
+      <rect x="0" y="123" width="112" height="10" fill="#ffffff" stroke="#8c8172" stroke-width="1"/>${left}${right}
+      ${web("M112 127 Q126 126 136 110 L166 68", 3.5)}
+      <g filter="url(#sh)">${mroll(178, 46, 30)}</g><g filter="url(#sh)">${cyl(112, 150, 10)}</g>${arrow(228, 152)}`; } },
+    { key: "uv", name: "UV curing", w: 210, h: 140, svg: () => `<path d="M30 52 L180 52 L196 120 L14 120 Z" fill="url(#uv)"/>
+      <g filter="url(#sh)"><rect x="26" y="10" width="158" height="44" rx="8" fill="url(#fr)" stroke="#2c3743"/><rect x="40" y="44" width="130" height="10" rx="4" fill="#d9c2ff" stroke="#8b5cf6"/><path d="M50 22 h110" stroke="#9fb0c2" stroke-width="3" stroke-linecap="round"/><path d="M50 30 h110" stroke="#9fb0c2" stroke-width="3" stroke-linecap="round"/></g>
+      ${web("M0 120 L210 120")}${arrow(196, 120)}` },
+    { key: "corona", name: "Corona treater", w: 210, h: 150, svg: () => `<g filter="url(#sh)"><rect x="60" y="14" width="90" height="26" rx="6" fill="url(#fr)" stroke="#2c3743"/><rect x="72" y="40" width="66" height="8" rx="3" fill="url(#st)" stroke="#4d5661"/></g>
+      <path d="M78 50 l4 10 l-5 4 l5 10 M96 50 l-4 10 l5 4 l-4 10 M114 50 l4 10 l-5 4 l5 10 M132 50 l-4 10 l5 4 l-4 10" fill="none" stroke="#4fb3ff" stroke-width="1.6" opacity=".9"/>
+      <g filter="url(#sh)">${cyl(105, 106, 30)}</g>${web("M0 76 L210 76", 3.5)}${arrow(196, 76)}` },
+    { key: "camera", name: "Inspection camera", w: 210, h: 140, svg: () => `<path d="M88 52 L40 112 L170 112 L122 52 Z" fill="#7fd3f2" opacity=".22"/>
+      <g filter="url(#sh)"><rect x="76" y="10" width="58" height="34" rx="6" fill="url(#fr)" stroke="#2c3743"/><rect x="92" y="44" width="26" height="10" rx="2" fill="#2c3743"/><circle cx="105" cy="27" r="9" fill="#0d1620" stroke="#9fb0c2" stroke-width="2"/><circle cx="102" cy="24" r="2.5" fill="#7fd3f2"/><circle cx="124" cy="18" r="2.5" fill="#22c55e"/></g>
+      ${web("M0 114 L210 114")}${arrow(196, 114)}` },
+    { key: "stack3d", name: "Label construction", w: 250, h: 150, svg: () => {
+      const slab = (y, h, top, side, front, lab) => `<path d="M30 ${y} L150 ${y} L190 ${y - 22} L70 ${y - 22} Z" fill="${top}" stroke="#6b6355" stroke-width=".8"/><path d="M150 ${y} L190 ${y - 22} L190 ${y - 22 + h} L150 ${y + h} Z" fill="${side}" stroke="#6b6355" stroke-width=".8"/><path d="M30 ${y} L150 ${y} L150 ${y + h} L30 ${y + h} Z" fill="${front}" stroke="#6b6355" stroke-width=".8"/>`;
+      return `<g filter="url(#sh)">${slab(118, 10, "#e3cf9f", "#b99e60", "#d2b97f")}${slab(108, 3, "#dbeefe", "#9cc3e6", "#bcdaf3")}${slab(98, 7, "#ffe27a", "#d8b02c", "#f3cc45")}${slab(80, 12, "#ffffff", "#cfd6dd", "#eef1f4")}</g>
+      <g font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#4a5562"><text x="196" y="64">Face</text><text x="196" y="82">Adhesive</text><text x="196" y="94">Silicone</text><text x="196" y="108">Liner</text></g>`; } },
+    { key: "labels", name: "Labels on liner", w: 230, h: 110, svg: () => {
+      let l = ""; for (let x = 16; x < 220; x += 52) l += `<rect x="${x}" y="24" width="44" height="62" rx="7" fill="#ffffff" stroke="#9aa6b2" stroke-width="1.2" filter="url(#sh)"/><rect x="${x + 7}" y="34" width="30" height="6" rx="2" fill="#7719aa" opacity=".7"/><rect x="${x + 7}" y="46" width="22" height="4" rx="2" fill="#9aa6b2"/>`;
+      return `<rect x="4" y="14" width="222" height="82" rx="3" fill="#e9d9b0" stroke="#b39a60" stroke-width="1.2"/>${l}`; } },
+    { key: "webarrow", name: "Web direction", w: 200, h: 50, svg: () => `${web("M10 25 L170 25", 7)}<path d="M166 11 L194 25 L166 39 Z" fill="#0a6f99" filter="url(#sh)"/>` },
+  ];
+})();
+function illSvg(it, mul = 1) { return `<svg xmlns="http://www.w3.org/2000/svg" width="${it.w * mul}" height="${it.h * mul}" viewBox="0 0 ${it.w} ${it.h}">${ILL_DEFS}${it.svg()}</svg>`; }
+const ILL_IMG = {};
+function illImg(key) {
+  if (ILL_IMG[key]) return ILL_IMG[key];
+  const it = ILL.find(x => x.key === key); if (!it) return null;
+  const im = new Image(); im.onload = () => { if (typeof redraw === "function") try { redraw(); } catch {} };
+  im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(illSvg(it, 4)); ILL_IMG[key] = im; return im;
+}
+
+const SYMBOL_HINT = "\n\nSYMBOLS\nThe page may contain neat symbols from the app's library: a circle with a small inner circle is a roll (unwind or rewind); a rectangle with one circle inside is a rotary die station; a rectangle with two circles stacked inside is a print station; two touching circles are a laminating nip; a circle with a straight line through it is a slitter; a plain rectangle is a process step; thin wide rectangles stacked are material layers. Read them as parts of a process flow or stack and use the handwritten labels next to them.\nThe page may also contain shaded, realistic machine illustrations placed from the library: unwind and rewind stands with a roll, material roll, flexo print station, rotary die station (gold die cylinder), laminating nip, slitter, matrix stripping, UV curing lamp, corona treater, inspection camera, label construction (layered slab), labels on liner and web direction arrows. They are not handwriting: never transcribe them as text. Treat each as a process step named after the machine (or its handwritten label), in left-to-right order along the web.";
 function symCircle(cx, cy, r) { const p = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
 function symRect(x, y, w, h) { const p = []; const add = (x0, y0, x1, y1) => { const k = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6)); for (let i = 0; i < k; i++) p.push([x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k]); }; add(x, y, x + w, y); add(x + w, y, x + w, y + h); add(x + w, y + h, x, y + h); add(x, y + h, x, y); p.push([x, y]); return p; }
 function symLine(x0, y0, x1, y1) { const k = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6)); const p = []; for (let i = 0; i <= k; i++) p.push([x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k]); return p; }
@@ -1138,8 +1242,27 @@ function insertSymbol(sym) {
   setTool("lasso"); selection = { list, box: pad(bboxOf(list)) }; redraw(); showSelbar();
   toast(sym.name + " added. Drag it into place with the Pencil, or make it bigger or smaller.");
 }
+function insertIllustration(it) {
+  if (!cur || cur.example) { toast("Open a page of your own first."); return; }
+  illImg(it.key);
+  const sc = $("#scroller"), vis0 = (sc.scrollTop - sheetTop()) / scale, vis1 = (sc.scrollTop + sc.clientHeight - sheetTop()) / scale;
+  const w = it.w * 1.3, h = it.h * 1.3, top = Math.max(20, vis0 + 30), cy = clamp((Math.max(top, vis0) + vis1) / 2, top + h / 2, cur.height - h / 2 - 20);
+  let ox = Math.round(PAGE_W / 2 - w / 2), oy = Math.round(cy - h / 2);
+  const hit = () => strokes.filter(s => s.t === "o" && !(Math.max(s.p[0], s.p[3]) < ox || Math.min(s.p[0], s.p[3]) > ox + w || Math.max(s.p[1], s.p[4]) < oy || Math.min(s.p[1], s.p[4]) > oy + h));
+  for (let g = 0; g < 12; g++) { const hs = hit(); if (!hs.length) break; const last = hs[hs.length - 1], rx = Math.max(last.p[0], last.p[3]) + 24; if (rx + w <= PAGE_W - 10) { ox = Math.round(rx); oy = Math.round(Math.min(last.p[1], last.p[4])); } else { ox = 40; oy = Math.round(Math.max(...hs.map(s => Math.max(s.p[1], s.p[4]))) + 30); } }
+  if (oy + h > cur.height - 220) { cur.height = oy + h + 700; layoutSheet(); }
+  const o = { t: "o", c: "#" + it.key, w: 0, p: [ox, oy, 1, ox + w, oy + h, 1], ts: Date.now() };
+  strokes.push(o); push({ addMany: [o] }); inkChanged();
+  setTool("lasso"); selection = { list: [o], box: pad(bboxOf([o])) }; redraw(); showSelbar();
+  toast(it.name + " added. Drag it with the Pencil, pull the round corner to resize, and write a label next to it.");
+}
 function symbolsView() {
   modal("Symbols for stacks and flows", body => {
+    const h1 = document.createElement("h3"); h1.className = "symhead"; h1.textContent = "Machine illustrations";
+    const gi = document.createElement("div"); gi.className = "symgrid ill";
+    for (const it of ILL) { const b = document.createElement("button"); b.className = "symcard"; b.innerHTML = illSvg(it); const t = document.createElement("span"); t.textContent = it.name; b.append(t); b.onclick = () => { closeModal(); insertIllustration(it); }; gi.append(b); }
+    const h2 = document.createElement("h3"); h2.className = "symhead"; h2.textContent = "Sketch symbols (ink you can redraw)";
+    body.append(h1, gi, h2);
     const g = document.createElement("div"); g.className = "symgrid";
     for (const sym of SYMBOLS) { const b = document.createElement("button"); b.className = "symcard"; b.innerHTML = symbolSvg(sym); const t = document.createElement("span"); t.textContent = sym.name; b.append(t); b.onclick = () => { closeModal(); insertSymbol(sym); }; g.append(b); }
     const hint = document.createElement("small"); hint.style.color = "var(--muted)"; hint.textContent = "Symbols are added as normal ink, so you can move, resize, recolour or erase them. Write a label next to each one.";
@@ -2224,6 +2347,18 @@ function toMarkdown(n, todosOnly) {
   }
   return L.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
+async function inkFor(n) { if (cur && n.id === cur.id) return strokes; try { return decodeInk(await store.loadInk(n)); } catch { return []; } }
+async function drawingPng(n) {
+  const ink = await inkFor(n), objs = ink.filter(s => s.t === "o"); if (!objs.length) return null;
+  let b = bboxOf(objs); b = { x0: b.x0 - 50, y0: b.y0 - 50, x1: b.x1 + 50, y1: b.y1 + 50 };
+  const near = ink.filter(s => { const q = bboxOf([s]); return q && q.x1 >= b.x0 && q.x0 <= b.x1 && q.y1 >= b.y0 && q.y0 <= b.y1; });
+  let r = bboxOf(near); r = { x0: Math.max(0, r.x0 - 16), y0: Math.max(0, r.y0 - 16), x1: Math.min(PAGE_W, r.x1 + 16), y1: r.y1 + 16 };
+  await Promise.all(objs.map(o => { const im = illImg(o.c.slice(1)); return im && !im.complete ? new Promise(res => { im.addEventListener("load", res, { once: true }); im.addEventListener("error", res, { once: true }); }) : 0; }));
+  const k = 2, c = document.createElement("canvas"); c.width = Math.round((r.x1 - r.x0) * k); c.height = Math.round(Math.min(4000, (r.y1 - r.y0) * k));
+  const x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, -r.x0 * k, -r.y0 * k);
+  for (const s of near) drawStroke(x, s);
+  return c;
+}
 async function toHTML(n, todosOnly, imagesAsPng) {
   const st = n.structured; const P = LIGHT_PAL;
   const t = s => esc(plainT(s));
@@ -2249,7 +2384,9 @@ async function toHTML(n, todosOnly, imagesAsPng) {
       if (b.type === "stack") H.push(`<table style="border-collapse:collapse;font-size:13px;margin-top:6px">${b.layers.map(l => `<tr><td style="padding:2px 10px 2px 0"><b>${esc(l.name)}</b></td><td style="padding:2px 10px 2px 0">${esc(l.material)}</td><td style="padding:2px 10px 2px 0;font-family:Menlo,monospace">${esc(l.thickness)}</td><td style="color:#5b6876">${esc(l.note)}</td></tr>`).join("")}</table>`);
     }
   }
-  closeList(); H.push("</div>");
+  closeList();
+  if (!todosOnly) { try { const c = await drawingPng(n); if (c) H.push(`<h3 style="font-size:16px;margin:18px 0 6px;color:#0a6f99">Drawing</h3><img alt="Drawing" src="${c.toDataURL("image/png")}" style="max-width:100%;border:1px solid #d5dbe2;border-radius:8px">`); } catch {} }
+  H.push("</div>");
   return H.join("\n");
 }
 
@@ -2322,6 +2459,14 @@ async function toDocx(n, todosOnly) {
       }
     }
   }
+  if (!todosOnly) { try { const c = await drawingPng(n); if (c) {
+    P("Drawing", { style: "Heading3" });
+    const blob = await new Promise(r => c.toBlob(r, "image/png")); const data = new Uint8Array(await blob.arrayBuffer());
+    const k = media.length + 1; media.push({ name: `word/media/image${k}.png`, data });
+    let wpx = c.width / 2, hpx = c.height / 2; if (wpx > 600) { hpx = hpx * 600 / wpx; wpx = 600; }
+    const cx = Math.round(wpx * 9525), cy = Math.round(hpx * 9525);
+    body.push(`<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${k}" name="Drawing ${k}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`);
+  } } catch {} }
   const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${body.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const sty = (id, name, sz, color, extra = "") => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/>${extra}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${color}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`;
