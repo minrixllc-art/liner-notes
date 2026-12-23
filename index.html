@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
 <title>Liner Notes</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -155,6 +155,60 @@ label.rb{cursor:pointer}
 .tplgrid,.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tplcard,.symcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;min-height:44px}
 .tplcard:hover,.symcard:hover{border-color:var(--accent)}
+/* Desk: the calm home of the notebook */
+.desk{position:absolute;inset:0;z-index:7;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--desk-bg,#f5f2ec);color:var(--fg)}
+:root[data-theme="dark"] .desk{--desk-bg:#12181e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .desk{--desk-bg:#12181e}}
+.desk-in{max-width:1080px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-left,0px)) 60px}
+.dk-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.dk-head h1{font:600 30px/1.15 var(--f-display);margin:0;letter-spacing:.2px}
+.dk-head p{margin:4px 0 0;color:var(--muted)}
+.dk-head .grow{flex:1;min-width:220px}
+.dk-search{flex:0 1 380px;min-width:240px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:46px}
+.dk-search input{border:0;background:transparent;outline:none;font:inherit;font-size:16px;color:var(--fg);flex:1;min-width:0;min-height:44px}
+.dk-start{display:flex;gap:12px;margin-bottom:30px;flex-wrap:wrap}
+.dk-start>button.main{flex:1 1 280px;max-width:420px}
+.dk-tpls{flex:2 1 420px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}
+.dk-tpls .cap{grid-column:1/-1;font-size:13px;color:var(--muted);margin:2px 0 0}
+.dk-tpls button{min-height:52px!important;padding:10px 14px!important;border-radius:14px!important;justify-content:center}
+body.desking #b-menu,body.desking .ribbon,body.desking #phase,body.desking #status,body.desking #b-notes,body.desking #b-share{display:none!important}
+.dk-start button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:18px;padding:16px;min-height:96px;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(20,30,40,.05)}
+.dk-start button b{font:600 16px var(--f-display)}.dk-start button small{color:var(--muted);line-height:1.35}
+.dk-start button.main{background:var(--accent);color:var(--accent-ink);border-color:transparent;min-height:120px}
+.dk-start button.main small{color:inherit;opacity:.85}.dk-start button.main b{font-size:20px}
+.dk-sec{margin:0 0 30px}
+.dk-sec>h2{display:flex;align-items:center;gap:10px;font:600 13px var(--f-body);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.dk-sec>h2 .act{margin-inline-start:auto;text-transform:none;letter-spacing:0}
+.dk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.pcard{position:relative;display:flex;flex-direction:column;gap:6px;text-align:start;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:14px 14px 12px 18px;font:inherit;cursor:pointer;overflow:hidden;min-height:108px;box-shadow:0 1px 2px rgba(20,30,40,.05)}
+.pcard::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c,#8e5cc6)}
+.pcard b{font:600 16px/1.25 var(--f-display)}
+.pcard .pv{color:var(--muted);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard .meta{font-family:var(--f-body);display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-top:auto}
+.pcard .meta .chip{background:var(--surface-2);border-radius:999px;padding:2px 8px}
+.pcard .meta .todo{background:var(--accent-soft);color:var(--accent)}
+.inbox-item{display:flex;flex-direction:column;gap:0;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.inbox-item .pcard{border:0;border-radius:0;box-shadow:none}
+.inbox-item .file{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px 12px 18px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.inbox-item .file .sug{color:var(--fg)}.inbox-item .file .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-inline-end:4px;vertical-align:-1px}
+.inbox-item .file select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--fg);min-height:36px;padding:0 8px}
+.dk-calm{border:1px dashed var(--line);border-radius:16px;padding:18px;color:var(--muted);background:transparent}
+.nbcard{display:flex;flex-direction:column;gap:8px;text-align:start;border:0;border-radius:18px;padding:16px;min-height:120px;font:inherit;cursor:pointer;color:#fff;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 2px 6px rgba(20,30,40,.12);position:relative}
+.nbcard b{font:600 19px var(--f-display)}.nbcard small{opacity:.9}.nbcard .last{opacity:.85;font-size:13px;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nbcard.add{background:transparent;color:var(--muted);border:1.5px dashed var(--line);box-shadow:none;align-items:center;justify-content:center}
+.nbcard .ed{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:999px;width:34px;height:34px;display:grid;place-items:center}
+.dk-back{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;padding:8px 0;cursor:pointer}
+.dk-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 18px}
+.dk-title h2{font:600 26px var(--f-display);margin:0}.dk-title .sw{width:16px;height:16px;border-radius:50%;background:var(--c)}
+.dk-tags{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 18px}
+.dk-tags button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;min-height:34px}
+.dk-tags button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.dk-todo{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;font:inherit;color:var(--fg);cursor:pointer;width:100%;text-align:start}
+.dk-todo .n{font:600 28px var(--f-display);color:var(--accent);min-width:40px}
+.filehint{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.filehint button{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;background:var(--fg);color:var(--surface);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px}
+.updbar button{border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;padding:8px 14px}
 .symgrid.ill .symcard{background:#ffffff;color:#16202b}.symgrid.ill svg{width:100%;height:auto;max-height:110px}
 .symhead{font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}.symhead:first-child{margin-top:0}
 .tplcard b{font-size:15px}.tplcard small{color:var(--muted);font-size:12px;line-height:1.35}
@@ -370,6 +424,7 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
   <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z M9 10h7M9 14h7M9 18h5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 7h11l-3-3M4 7l0 12h16V9M14 14h-6m3-3l-3 3 3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-nav" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8 4v16M12 4v16" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5 M6.5 9.5V19h11V9.5 M10 19v-5h4v5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2z M5 18a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></symbol>
   <symbol id="i-tpl" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8 8h8M8 12h5M8 16h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></symbol>
@@ -407,6 +462,7 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
 <div class="app">
   <div class="tbar">
     <button class="ib" id="b-menu" aria-label="Show or hide sections and pages" aria-pressed="true"><svg class="icon"><use href="#i-nav"/></svg></button>
+    <button class="ib" id="b-home" aria-label="Desk: all your pages" aria-pressed="false"><svg class="icon"><use href="#i-home"/></svg></button>
     <span class="appname">Liner Notes</span>
     <span class="crumb" id="crumb"></span>
     <button class="pill" id="phase" data-p="empty"><span class="dot"></span><span id="phase-t">Start writing</span></button>
@@ -488,6 +544,7 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
     </div>
   </div>
   <div class="work" id="work" data-nav="open">
+  <section class="desk" id="desk" aria-label="Desk" hidden></section>
   <nav class="nav" id="nav" aria-label="Notebook">
     <div class="secs">
       <div class="nbname"><svg class="icon"><use href="#i-book"/></svg>My notebook</div>
@@ -606,7 +663,19 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); return "saved";
   } };
   window.claude = { use: async n => ({ sample, permissions, downloads })[n] ?? null };
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  window.lnAppVersion = "lnoff-7";
+  window.lnApplyUpdate = async () => {
+    const r = await fetch("./index.html?fresh=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+    const keys = await caches.keys(); for (const k of keys) if (k !== "ln-fonts") { const c = await caches.open(k); await c.put("./index.html", r.clone()); }
+    const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update().catch(() => {});
+  };
+  if ("serviceWorker" in navigator) addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      const check = () => { if (navigator.onLine === false) return; reg.update().catch(() => {});
+        fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(v => { if (v && v.version && v.version !== window.lnAppVersion) window.lnUpdateReady?.(v); }).catch(() => {}); };
+      setTimeout(check, 1500); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); }); setInterval(check, 30 * 60e3);
+    }).catch(() => {});
+  });
 })();
 </script>
 <script>
@@ -949,11 +1018,14 @@ let lastPenT = -1e9, panScroll0 = null;
 const palmOn = () => settings.palm !== false;
 const penRecent = (ms = 900) => palmOn() && (activeId != null && penDown || performance.now() - lastPenT < ms);
 let penDown = false;
-const isPalm = e => e.pointerType === "touch" && palmOn() && (penRecent() || Math.max(e.width || 0, e.height || 0) > 44);
+const isPalm = e => e.pointerType === "touch" && palmOn() && (penRecent(3000) || Math.max(e.width || 0, e.height || 0) > 40);
 for (const t of ["pointerdown", "pointermove", "pointerup"]) document.addEventListener(t, e => { if (e.pointerType === "pen") { lastPenT = performance.now(); if (t === "pointerdown") penDown = true; if (t === "pointerup") penDown = false; } }, true);
 document.addEventListener("pointercancel", e => { if (e.pointerType === "pen") penDown = false; }, true);
 let palmBlockUntil = 0;
 document.addEventListener("touchstart", e => { if (!palmOn() || [...e.touches].some(t => t.touchType === "stylus")) return; if (penRecent() || [...e.changedTouches].some(t => (t.radiusX || 0) > 22)) { palmBlockUntil = performance.now() + 1200; if (!e.target.closest?.("#cv-live")) e.preventDefault(); } }, { capture: true, passive: false });
+// no pinch-zoom of the whole app, and no page scrolling by a hand while writing (fingers scroll again 3 s after the Pencil lifts)
+document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+document.addEventListener("touchmove", e => { if (e.touches.length > 1 && e.scale != null && e.scale !== 1) e.preventDefault(); if (palmOn() && penRecent(3000) && ![...e.touches].some(t => t.touchType === "stylus")) e.preventDefault(); }, { capture: true, passive: false });
 document.addEventListener("click", e => { if (palmOn() && performance.now() < palmBlockUntil && e.pointerType !== "pen" && e.pointerType !== "mouse" && !e.target.closest?.("#cv-live")) { e.preventDefault(); e.stopPropagation(); } }, true);
 function resetHold(x, y) {
   clearTimeout(holdT); holdAnchor = [x, y];
@@ -1040,6 +1112,13 @@ live.addEventListener("pointercancel", e => { if (pan && e.pointerId === pan.id)
 let pan = null, inertiaRaf = 0;
 function panStart(e) { if (pan) { pan.multi = true; return; } cancelAnimationFrame(inertiaRaf); const sc0 = $("#scroller"); panScroll0 = [sc0.scrollTop, sc0.scrollLeft]; pan = { lt0: performance.now(), id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: Date.now(), lt: performance.now(), vy: 0, moved: false, multi: false }; }
 function panMove(e) {
+  if (pan.dead) return;
+  if (!pan.live && palmOn() && e.pointerType === "touch") {
+    const far = Math.hypot(e.clientX - pan.sx, e.clientY - pan.sy) > 10;
+    if (!far) { if (performance.now() - pan.lt0 > 400) pan.dead = true; return; }
+    if (performance.now() - pan.lt0 > 400) { pan.dead = true; return; }
+    pan.live = true; pan.x = e.clientX; pan.y = e.clientY; pan.lt = performance.now();
+  }
   const sc = $("#scroller"), dy = e.clientY - pan.y, dx = e.clientX - pan.x;
   sc.scrollTop -= dy; sc.scrollLeft -= dx;
   const now = performance.now(); pan.vy = .8 * (dy / Math.max(1, now - pan.lt)) + .2 * pan.vy; pan.lt = now; pan.x = e.clientX; pan.y = e.clientY;
@@ -1047,7 +1126,8 @@ function panMove(e) {
 }
 function panEnd(e, ok) {
   const p = pan; pan = null; if (!ok) return;
-  if (!p.moved && !p.multi && Date.now() - p.t < 350 && !penRecent(1500)) { const [x, y] = pt(e); if (replay) seekToInk(x, y); else tapLocate(x, y); return; }
+  if (p.dead) return;
+  if (!p.moved && !p.multi && Date.now() - p.t < 350 && !penRecent(3000)) { const [x, y] = pt(e); if (replay) seekToInk(x, y); else tapLocate(x, y); return; }
   if (performance.now() - p.lt > 90) return;
   let v = p.vy * 16; const sc = $("#scroller");
   const step = () => { if (Math.abs(v) < .4) return; sc.scrollTop -= v; v *= .94; inertiaRaf = requestAnimationFrame(step); };
@@ -1058,7 +1138,7 @@ let tapT = null;
 live.addEventListener("touchstart", e => {
   const stylus = [...e.touches].some(t => t.touchType === "stylus");
   if (stylus || !pencilOnly()) e.preventDefault();
-  if (!stylus && e.touches.length >= 2 && !penRecent(1500)) tapT = { n: e.touches.length, t: Date.now(), x: [...e.touches].map(t => [t.clientX, t.clientY]), moved: false };
+  if (!stylus && e.touches.length >= 2 && !penRecent(3000) && [...e.touches].every(t => (t.radiusX || 0) < 22)) tapT = { n: e.touches.length, t: Date.now(), x: [...e.touches].map(t => [t.clientX, t.clientY]), moved: false };
 }, { passive: false });
 live.addEventListener("touchmove", e => {
   if ([...e.touches].some(t => t.touchType === "stylus") || !pencilOnly()) e.preventDefault();
@@ -1067,7 +1147,7 @@ live.addEventListener("touchmove", e => {
 live.addEventListener("touchend", e => {
   if (!tapT || e.touches.length) return;
   const g = tapT; tapT = null;
-  if (!g.moved && Date.now() - g.t < 320 && !cur?.example && !penRecent(1500)) { if (g.n === 2) { undo(); toast("Undo"); } else if (g.n === 3) { redo(); toast("Redo"); } }
+  if (!g.moved && Date.now() - g.t < 320 && !cur?.example && !penRecent(3000)) { if (g.n === 2) { undo(); toast("Undo"); } else if (g.n === 3) { redo(); toast("Redo"); } }
 });
 
 function showHover(e) {
@@ -1363,6 +1443,15 @@ function sections() {
   if (!Array.isArray(settings.sections) || !settings.sections.length) settings.sections = [{ id: "s-quick", name: "Quick notes", color: SEC_COLORS[0] }, { id: "s-meet", name: "Meetings", color: SEC_COLORS[1] }, { id: "s-conv", name: "Converting", color: SEC_COLORS[2] }];
   return settings.sections;
 }
+const INBOX = "s-inbox";
+function ensureInbox() { const s = sections(); if (!s.some(x => x.id === INBOX)) { s.unshift({ id: INBOX, name: "Inbox", color: "#7b8794" }); saveSections(); } }
+function fileNote(n, secId, tags, quiet) {
+  const sx = sections().find(x => x.id === secId); if (!sx) return;
+  n.section = sx.id; if (tags?.length) n.tags = [...new Set([...(n.tags || []), ...tags])]; n.suggest = null; n.updated = n.updated || Date.now();
+  if (cur === n) { setSec(sx.id); noteChanged(); } else saveNoteObj(n, null);
+  renderList(); if (deskOpen()) renderDesk();
+  if (!quiet) toast("Filed in " + sx.name + (tags?.length ? " · #" + tags.join(" #") : "") + ".");
+}
 function secOf(n) { const s = sections(); if (n.example) return s[0].id; return s.find(x => x.id === n.section)?.id || (n.meeting && s.find(x => x.id === "s-meet")?.id) || s[0].id; }
 function curSec() { const s = sections(); return s.find(x => x.id === activeSec) || s[0]; }
 function setSec(id) { activeSec = id; lsSet("ln.sec", id); }
@@ -1379,7 +1468,7 @@ function renderList() {
     const ct = document.createElement("span"); ct.className = "ct"; ct.textContent = notes.filter(n => secOf(n) === x.id).length || "";
     b.append(nm, ct);
     if (x.id === sec.id) { const e = document.createElement("span"); e.className = "secedit"; e.setAttribute("role", "button"); e.setAttribute("aria-label", "Rename or recolour section"); e.innerHTML = '<svg class="icon"><use href="#i-more"/></svg>'; e.onclick = ev => { ev.stopPropagation(); editSection(x); }; b.append(e); }
-    b.onclick = () => { if (x.id === sec.id) return; setSec(x.id); const first = pagesIn(x.id)[0]; renderList(); if (first) openNote(first); };
+    b.onclick = () => { if (deskOpen()) showDesk(false); if (x.id === sec.id) return; setSec(x.id); const first = pagesIn(x.id)[0]; renderList(); if (first) openNote(first); };
     sl.append(b);
   }
   $("#sec-name").textContent = activeTag ? "#" + activeTag : sec.name;
@@ -1412,6 +1501,12 @@ function renderPageHead() {
   if (!cur.example) {
     for (const t of cur.tags || []) { const c = document.createElement("span"); c.className = "tag"; c.dir = "auto"; c.append("#" + t); const x = document.createElement("button"); x.className = "x"; x.setAttribute("aria-label", "Remove tag " + t); x.textContent = "×"; x.onclick = () => { cur.tags = cur.tags.filter(y => y !== t); noteChanged(); renderList(); }; c.append(x); tr.append(c); }
     const a = document.createElement("button"); a.className = "tag add"; a.textContent = "+ Tag"; a.onclick = tagPage; tr.append(a);
+    if (secOf(cur) === INBOX) {
+      const h = document.createElement("span"); h.className = "filehint"; const sg = cur.suggest, sx = sg && sections().find(x => x.id === sg.sec);
+      if (sx) { h.append("Inbox · Claude suggests " + sx.name); const f = document.createElement("button"); f.textContent = "File it"; f.onclick = () => fileNote(cur, sx.id, sg.tags); h.append(f); }
+      else { h.append("In your Inbox"); const f = document.createElement("button"); f.textContent = "File…"; f.onclick = movePage; h.append(f); }
+      tr.append(h);
+    }
   }
   document.querySelectorAll("[data-paper]").forEach(b => b.setAttribute("aria-pressed", String((cur.paper || settings.paper) === b.dataset.paper)));
 }
@@ -1436,7 +1531,7 @@ function sectionForm(body, x, onSave) {
   for (const c of SEC_COLORS) { const b = document.createElement("button"); b.dataset.c = c; b.style.background = c; b.setAttribute("aria-label", "Colour"); b.onclick = () => { color = c; paint(); }; chips.append(b); }
   paint(); body.append(field("Colour", chips));
   const row = document.createElement("div"); row.className = "row";
-  row.append(btn("Save", "btn primary", () => { x.name = name.value.trim() || x.name || "Section"; x.color = color; onSave(); closeModal(); renderList(); renderPageHead(); }));
+  row.append(btn("Save", "btn primary", () => { x.name = name.value.trim() || x.name || "Section"; x.color = color; onSave(); closeModal(); renderList(); renderPageHead(); if (deskOpen()) renderDesk(); }));
   body.append(row); setTimeout(() => name.focus(), 50);
   return row;
 }
@@ -1448,11 +1543,11 @@ function editSection(x) {
   modal("Section", body => {
     const row = sectionForm(body, x, saveSections);
     const s = sections();
-    if (s.length > 1) {
+    if (s.length > 1 && x.id !== INBOX) {
       let armed = false; const del = btn("Delete section", "btn danger", () => {
         if (!armed) { armed = true; del.textContent = "Tap again: its pages move to " + s.find(y => y !== x).name; return; }
         const to = s.find(y => y !== x); for (const n of notes) if (secOf(n) === x.id) { n.section = to.id; saveNoteObj(n, null); }
-        settings.sections = s.filter(y => y !== x); setSec(to.id); saveSections(); closeModal(); renderList();
+        settings.sections = s.filter(y => y !== x); setSec(to.id); saveSections(); closeModal(); renderList(); if (deskSec === x.id) deskSec = null; if (deskOpen()) renderDesk();
       });
       row.append(del);
     }
@@ -1468,6 +1563,131 @@ function movePage() {
     }
     body.append(row);
   });
+}
+/* ---------------- Desk: one calm place for every page ---------------- */
+let deskSec = null, deskQ = "", deskTag = "";
+function deskOpen() { return !$("#desk").hidden; }
+function showDesk(on = true) {
+  $("#desk").hidden = !on; $("#b-home").setAttribute("aria-pressed", String(on)); document.body.classList.toggle("desking", on); requestAnimationFrame(() => { try { layoutSheet(); } catch {} });
+  if (on) { if (cur && !cur.example && dirty) saveCurrent(true); renderDesk(); $("#crumb").textContent = "Desk"; } else renderPageHead();
+}
+function relDay(t) {
+  const d = new Date(t), now = new Date(), day = 864e5, d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (t >= d0) return "Today " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (t >= d0 - day) return "Yesterday";
+  if (t >= d0 - 6 * day) return d.toLocaleDateString([], { weekday: "long" });
+  return d.toLocaleDateString([], { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+}
+function dkEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function pcard(n) {
+  const sx = sections().find(x => x.id === secOf(n)) || sections()[0];
+  const b = dkEl("button", "pcard"); b.style.setProperty("--c", sx.color);
+  const t = dkEl("b", null, noteTitle(n)); t.dir = "auto";
+  const prev = (n.structured?.blocks || []).filter(x => x.type !== "heading" || x.level !== 1).map(x => plainT(x.text || x.title || "")).filter(Boolean).slice(0, 3).join(" · ");
+  const pv = dkEl("span", "pv", prev || (n.structured ? "" : n.example ? "Example page" : "Not read yet")); pv.dir = "auto";
+  const m = dkEl("span", "meta"); m.append(dkEl("span", null, n.example ? "Example" : relDay(n.updated)));
+  if (deskQ || !deskSec) m.append(dkEl("span", "chip", sx.name));
+  const open = (n.structured?.blocks || []).filter(x => x.type === "todo" && !x.done).length; if (open) m.append(dkEl("span", "chip todo", open + " to-do" + (open > 1 ? "s" : "")));
+  for (const tg of (n.tags || []).slice(0, 3)) m.append(dkEl("span", "chip", "#" + tg));
+  b.append(t, pv, m); b.onclick = () => { showDesk(false); openNote(n); closeDrawer(); if (window.innerWidth < 900) setView("ink"); };
+  return b;
+}
+async function deskNew(tplKey) {
+  setSec(deskSec || INBOX);
+  if (tplKey) { await startTemplate(tplKey); }
+  else { const n = newNote({ section: deskSec || INBOX }); closeDrawer(); await openNote(n); saveNoteObj(n, ""); if (window.innerWidth < 900) setView("ink"); }
+  showDesk(false);
+}
+function renderDesk() {
+  const D = $("#desk"); const keepQ = document.activeElement?.id === "dk-q"; D.textContent = "";
+  const W = dkEl("div", "desk-in"); D.append(W);
+  const mine = notes.filter(n => !n.example);
+  // header
+  const H = dkEl("header", "dk-head"), g = dkEl("div", "grow"), hr = new Date().getHours();
+  g.append(dkEl("h1", null, (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + (settings.name ? ", " + settings.name.split(" ")[0] : "")), dkEl("p", null, new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) + " · " + mine.length + " page" + (mine.length === 1 ? "" : "s")));
+  const sb = dkEl("label", "dk-search"); sb.innerHTML = '<svg class="icon"><use href="#i-search"/></svg>';
+  const q = document.createElement("input"); q.type = "search"; q.id = "dk-q"; q.placeholder = "Search every page, tag or word"; q.value = deskQ; q.dir = "auto";
+  q.oninput = () => { deskQ = q.value; renderDesk(); };
+  sb.append(q); H.append(g, sb); W.append(H);
+  if (keepQ) setTimeout(() => { const e = $("#dk-q"); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 0);
+  // start (main view) or a slim header (one notebook)
+  if (!deskSec || deskQ.trim()) {
+    const st = dkEl("div", "dk-start");
+    const mb = dkEl("button", "main"); mb.append(dkEl("b", null, "Start writing"), dkEl("small", null, "A fresh page lands in your Inbox. After reading it, Claude suggests the notebook it belongs in.")); mb.onclick = () => deskNew(); st.append(mb);
+    const tp = dkEl("div", "dk-tpls"); tp.append(dkEl("p", "cap", "Or start from a template"));
+    for (const t of TEMPLATES) { const b = dkEl("button"); b.append(dkEl("b", null, t.name)); b.title = t.hint; b.onclick = () => deskNew(t.key); tp.append(b); }
+    st.append(tp); W.append(st);
+  }
+  // search results
+  if (deskQ.trim()) {
+    const words = deskQ.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = mine.filter(n => { const txt = noteTexts(n).map(x => x.t).join(" ").toLowerCase(); return words.every(w => txt.includes(w.replace(/^#/, ""))); }).sort((a, b) => b.updated - a.updated);
+    const sec = dkEl("section", "dk-sec"); sec.append(dkEl("h2", null, hits.length + " page" + (hits.length === 1 ? "" : "s") + " found"));
+    const gr = dkEl("div", "dk-grid"); hits.forEach(n => gr.append(pcard(n))); sec.append(hits.length ? gr : dkEl("p", "dk-calm", "Nothing matches. Try one word, a name or a tag."));
+    W.append(sec); return;
+  }
+  // one section
+  if (deskSec) {
+    const sx = sections().find(x => x.id === deskSec); if (!sx) { deskSec = null; return renderDesk(); }
+    const back = dkEl("button", "dk-back", "‹ All notebooks"); back.onclick = () => { deskSec = null; deskTag = ""; renderDesk(); }; W.append(back);
+    const tt = dkEl("div", "dk-title"); tt.style.setProperty("--c", sx.color); tt.append(dkEl("span", "sw"), dkEl("h2", null, sx.name));
+    const ed = btn("Rename or recolour", "btn small ghost", () => editSection(sx)); const np = btn("+ New page here", "btn small primary", () => deskNew()); tt.append(np, ed); W.append(tt);
+    let list = mine.filter(n => secOf(n) === sx.id);
+    const tags = [...new Set(list.flatMap(n => n.tags || []))].sort();
+    if (tags.length) { const tr = dkEl("div", "dk-tags"); for (const t of ["", ...tags]) { const b = dkEl("button", null, t ? "#" + t : "All"); b.setAttribute("aria-pressed", String(t === deskTag)); b.onclick = () => { deskTag = t; renderDesk(); }; tr.append(b); } W.append(tr); }
+    if (deskTag) list = list.filter(n => (n.tags || []).includes(deskTag));
+    list.sort((a, b) => b.updated - a.updated);
+    if (!list.length) W.append(dkEl("p", "dk-calm", "No pages here yet. Tap Start writing above."));
+    const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), day = 864e5;
+    const groups = [["Today", t => t >= d0], ["This week", t => t >= d0 - 6 * day], ["This month", t => t >= d0 - 30 * day], ["Earlier", () => true]];
+    const used = new Set();
+    for (const [name, test] of groups) { const ps = list.filter(n => !used.has(n) && test(n.updated)); if (!ps.length) continue; ps.forEach(n => used.add(n)); const sec = dkEl("section", "dk-sec"); sec.append(dkEl("h2", null, name)); const gr = dkEl("div", "dk-grid"); ps.forEach(n => gr.append(pcard(n))); sec.append(gr); W.append(sec); }
+    return;
+  }
+  // inbox
+  const inbox = mine.filter(n => secOf(n) === INBOX).sort((a, b) => b.updated - a.updated);
+  const ib = dkEl("section", "dk-sec"), ih = dkEl("h2", null, "Inbox · to file");
+  const ready = inbox.filter(n => n.suggest && sections().some(x => x.id === n.suggest.sec && x.id !== INBOX));
+  if (ready.length > 1) { const all = btn("File all " + ready.length + " as suggested", "btn small primary act", () => { ready.forEach(n => fileNote(n, n.suggest.sec, n.suggest.tags, true)); toast("Filed " + ready.length + " pages."); }); ih.append(all); }
+  ib.append(ih);
+  if (!inbox.length) ib.append(dkEl("p", "dk-calm", "All filed. New pages land here first, and Claude suggests where each one belongs."));
+  else {
+    const gr = dkEl("div", "dk-grid");
+    for (const n of inbox) {
+      const it = dkEl("div", "inbox-item"); it.append(pcard(n));
+      const f = dkEl("div", "file"), sg = n.suggest, sx = sg && sections().find(x => x.id === sg.sec && x.id !== INBOX);
+      if (sx) { const s1 = dkEl("span", "sug"); const dc = dkEl("span", "dotc"); dc.style.setProperty("--c", sx.color); s1.append(dc, sx.name + (sg.tags?.length ? "  #" + sg.tags.join(" #") : "")); f.append(s1, btn("File", "btn small primary", () => fileNote(n, sx.id, sg.tags))); }
+      else f.append(dkEl("span", null, n.structured ? "File it:" : "Claude suggests a place once the page is read."));
+      const sel = document.createElement("select"); sel.setAttribute("aria-label", "Choose a section");
+      sel.append(new Option(sx ? "Other…" : "Choose…", ""));
+      for (const x of sections()) if (x.id !== INBOX) sel.append(new Option(x.name, x.id));
+      sel.onchange = () => { if (sel.value) fileNote(n, sel.value, []); };
+      f.append(sel); it.append(f); gr.append(it);
+    }
+    ib.append(gr);
+  }
+  W.append(ib);
+  // continue
+  const recent = mine.filter(n => secOf(n) !== INBOX).sort((a, b) => b.updated - a.updated).slice(0, 6);
+  if (recent.length) { const sec = dkEl("section", "dk-sec"); sec.append(dkEl("h2", null, "Continue where you left off")); const gr = dkEl("div", "dk-grid"); recent.forEach(n => gr.append(pcard(n))); sec.append(gr); W.append(sec); }
+  // notebooks
+  const nb = dkEl("section", "dk-sec"); nb.append(dkEl("h2", null, "Notebooks")); const ng = dkEl("div", "dk-grid");
+  for (const x of sections()) {
+    if (x.id === INBOX) continue;
+    const ps = mine.filter(n => secOf(n) === x.id).sort((a, b) => b.updated - a.updated);
+    const c = dkEl("button", "nbcard"); c.style.setProperty("--c", x.color);
+    const open = ps.reduce((k, n) => k + (n.structured?.blocks || []).filter(b => b.type === "todo" && !b.done).length, 0);
+    c.append(dkEl("b", null, x.name), dkEl("small", null, ps.length + " page" + (ps.length === 1 ? "" : "s") + (open ? " · " + open + " open to-do" + (open > 1 ? "s" : "") : "")), dkEl("span", "last", ps[0] ? "Latest: " + noteTitle(ps[0]) : "Empty"));
+    c.onclick = () => { deskSec = x.id; deskTag = ""; renderDesk(); D.scrollTop = 0; };
+    ng.append(c);
+  }
+  const add = dkEl("button", "nbcard add", "+ New notebook"); add.onclick = () => addSection(); ng.append(add);
+  nb.append(ng); W.append(nb);
+  // to-dos
+  const openT = mine.reduce((k, n) => k + (n.structured?.blocks || []).filter(b => b.type === "todo" && !b.done).length, 0);
+  const td = dkEl("section", "dk-sec"); td.append(dkEl("h2", null, "To-dos"));
+  const tb = dkEl("button", "dk-todo"); tb.append(dkEl("span", "n", String(openT)), dkEl("span", null, openT ? "open to-dos across all pages. Tap to see them by person and date." : "No open to-dos. Everything is done.")); tb.onclick = () => todosView();
+  td.append(tb); W.append(td);
 }
 const navWide = () => window.innerWidth >= 1100;
 function navOpen() { return $("#work").dataset.nav === "open"; }
@@ -1488,6 +1708,7 @@ function setRibbon(t) {
 }
 
 async function openNote(n) {
+  if (deskOpen() && !n.example) showDesk(false);
   if (cur && !cur.example && dirty) { clearTimeout(inkTimer); clearTimeout(noteTimer); await saveCurrent(true); }
   closeAudio(true);
   cur = n; lastErr = null; lastErrMsg = ""; strokes = []; photoImg = null; undoStack = []; redoStack = []; confirmReplace = false; editLayout = false; selection = null; $("#selbar").hidden = true;
@@ -1709,6 +1930,7 @@ Marks and symbols:
 
 Reply with only JSON, no prose, in this exact shape:
 {"title":"short title from the page, in its language","language":"main language code","date":"meeting date as ISO if written, else empty","attendees":["names if listed"],
+ "file":{"section":"the notebook section this page belongs in, exactly one of: ${sections().filter(x => x.id !== INBOX).map(x => x.name).join(" | ")}","tags":["1 to 3 short tags such as the customer, supplier, machine or project named on the page; empty if none"]},
  "blocks":[
   {"type":"heading","level":1,"text":"...","y":[0.02,0.06]},
   {"type":"heading","level":2,"text":"..."},
@@ -1761,7 +1983,12 @@ async function convert({ scope = "page", list = null, quiet = false } = {}) {
   try {
     const r = await sample.json(buildPrompt(slices.length, scope, n) + tplPrompt(n) + SYMBOL_HINT, { images: slices, signal: ctl.signal, cache: false, ...(tier ? { modelTier: tier } : {}),
       onText: ({ text }) => { const el = $("#prog-t"); if (el) el.textContent = text.length > 20 ? `Writing structured notes… ${text.length} characters` : "Reading your handwriting…"; } });
-    const res = normalize(r); sampleOK = true; needConsent = false; lastErr = null;
+    const res = normalize(r); sampleOK = true;
+    try { const f = r?.file; if (f && scope === "page") { const nm = String(f.section || "").trim().toLowerCase(), pool = sections().filter(x => x.id !== INBOX);
+      const sx = pool.find(x => x.name.toLowerCase() === nm) || (nm ? pool.find(x => x.name.toLowerCase().includes(nm) || nm.includes(x.name.toLowerCase())) : null);
+      const tags = (Array.isArray(f.tags) ? f.tags : []).map(t => String(t).trim().replace(/^#/, "").replace(/\s+/g, " ").slice(0, 40)).filter(Boolean).slice(0, 3);
+      n.suggest = { sec: sx?.id || "", tags };
+      if (settings.autoFile && secOf(n) === INBOX && sx) setTimeout(() => fileNote(n, sx.id, tags), 0); } } catch {} needConsent = false; lastErr = null;
     for (const bl of res.blocks) { if (bl.yf && box) { bl.y0 = Math.round(box.y0 + bl.yf[0] * (box.y1 - box.y0)); bl.y1 = Math.round(box.y0 + bl.yf[1] * (box.y1 - box.y0)); } delete bl.yf; }
     markFresh(n, res.blocks);
     if (scope === "page") { n.structured = res; n.edited = false; }
@@ -2753,8 +2980,17 @@ function searchView() {
 }
 
 /* ---------------- settings ---------------- */
+window.lnUpdateReady = () => {
+  if ($("#updbar")) return;
+  const b = document.createElement("div"); b.className = "updbar"; b.id = "updbar"; b.append("A new version of Liner Notes is ready.");
+  const go = document.createElement("button"); go.textContent = "Update now";
+  go.onclick = async () => { go.disabled = true; go.textContent = "Updating…"; try { if (cur && !cur.example && dirty) await saveCurrent(true); writeDraft(); } catch {} try { await window.lnApplyUpdate?.(); } catch {} location.reload(); };
+  const later = document.createElement("button"); later.textContent = "Later"; later.style.background = "transparent"; later.style.color = "inherit"; later.onclick = () => b.remove();
+  b.append(go, later); document.body.append(b);
+};
 function settingsView() {
   modal("Settings", body => {
+    if (window.lnAppVersion) { const v = document.createElement("p"); v.style.cssText = "margin:0 0 8px;color:var(--muted);font-size:13px"; v.textContent = "App version " + window.lnAppVersion.replace("lnoff-", "") + ". It updates itself when you're online."; body.append(v); }
     const name = document.createElement("input"); name.type = "text"; name.id = "st-name"; name.value = settings.name; name.dir = "auto";
     body.append(field("Your name", name, "Used when you write \"me\", \"ich\" or your initials as the owner of a to-do."));
     const lf = document.createElement("div"); lf.className = "field"; const ll = document.createElement("span"); ll.className = "l"; ll.textContent = "Languages you write in"; lf.append(ll);
@@ -2772,6 +3008,8 @@ function settingsView() {
     const pen = document.createElement("div"); pen.className = "field"; const pl2 = document.createElement("span"); pl2.className = "l"; pl2.textContent = "Writing"; pen.append(pl2,
       tg("Build notes automatically while I write", "autoConvert", "Notes update a few seconds after you pause. Claude asks for permission once."),
       tg("Only the Pencil writes; fingers scroll", "pencilOnly"),
+      tg("Open on the Desk", "startDesk", "Start with the overview of all pages. Off: open the last page you wrote on."),
+      tg("Let Claude file new pages by itself", "autoFile", "New pages land in the Inbox. On: Claude moves each one to its notebook after reading it. Off: you file it with one tap."),
       tg("Ignore my hand while I write (palm rejection)", "palm", "While the Pencil is on or just above the screen, a resting hand can't scroll, undo or tap buttons."),
       tg("Tilt the Pencil to shade wider", "tilt"),
       tg("Hold at the end of a line or box to straighten it", "snap", "Lines, rectangles, circles and ellipses snap clean."),
@@ -2982,6 +3220,7 @@ $("#r-move").onclick = movePage;
 $("#r-read").onclick = () => ownPage() && convert({ scope: "page" });
 $("#r-ask").onclick = () => { if ($("#main").dataset.view === "ink") toggleNotes(); setTimeout(() => { const q = $("#ask-q"); if (q) { q.scrollIntoView({ block: "center", behavior: "smooth" }); q.focus(); } else toast("Write something first; then you can ask Claude about it."); }, 120); };
 $("#r-todos").onclick = () => todosView();
+$("#b-home").onclick = () => showDesk(!deskOpen());
 $("#r-search").onclick = () => searchView();
 $("#r-share").onclick = () => cur && shareSheet(cur);
 $("#r-todo").onclick = () => { if (!ownPage()) return; addBlock({ type: "todo", text: "", owner: "", due: "", dueText: "", done: false }); setTimeout(focusLast, 60); };
@@ -3068,12 +3307,14 @@ async function boot() {
     if (!col && !notes.length) { const old = lsGet("ln.notes", []); for (const n of old) { notes.push(n); await store.saveNote(n, lsGet("ln.ink." + n.id, "")).catch(() => {}); } }
     if (r.offline) toast("No connection. Showing the notes kept on this iPad; changes sync later.");
   } catch (e) { status("Could not open your notebook: " + (e?.message || "error"), true); notes = []; }
+  ensureInbox();
   const last = lsGet("ln.last", null);
   const pick = notes.find(n => n.id === last) || [...notes].sort((a, b) => b.updated - a.updated)[0];
   await openNote(pick || EXAMPLE);
   if (!pick) status(col ? "Ready" : "Notes save on this iPad");
   renderList();
   if (pending.size) queue(() => store.syncPending());
+  if (settings.startDesk !== false) showDesk(true);
   preloadExport(); updatePhase();
   const lb = lsGet("ln.lastBackup", 0); if (notes.length >= 3 && Date.now() - lb > 7 * 864e5) setTimeout(() => toast(lb ? "It has been a week since your last backup. View, then Back up." : "Tip: back up your notes to iCloud Drive or Google Drive. View, then Back up."), 4000);
 }
